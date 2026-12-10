@@ -1,0 +1,237 @@
+[
+  {
+    "sku": "NX-CON-PS5P",
+    "name": "PlayStation 5 Pro Console (2TB)",
+    "category": "console",
+    "price_usd": 699.99,
+    "stock": 14,
+    "specs": [
+      "2TB Custom SSD",
+      "4K 120Hz Ray Tracing",
+      "Wi-Fi 7",
+      "DualSense Included"
+    ],
+    "tags": [
+      "4k",
+      "aaa",
+      "living-room",
+      "next-gen",
+      "sony"
+    ]
+  },
+  {
+    "sku": "NX-CON-XSX2",
+    "name": "Xbox Series X Galaxy Black Special Edition (2TB)",
+    "category": "console",
+    "price_usd": 599.99,
+    "stock": 9,
+    "specs": [
+      "2TB NVMe SSD",
+      "4K 120FPS",
+      "Quick Resume",
+      "Dolby Vision"
+    ],
+    "tags": [
+      "4k",
+      "game-pass",
+      "living-room",
+      "microsoft"
+    ]
+  },
+  {
+    "sku": "NX-HND-SDOL",
+    "name": "Steam Deck OLED (1TB)",
+    "category": "handheld",
+    "price_usd": 649.0,
+    "stock": 18,
+    "specs": [
+      "7.4-inch HDR OLED 90Hz",
+      "1TB NVMe SSD",
+      "6nm AMD APU",
+      "Carrying Case Included"
+    ],
+    "tags": [
+      "portable",
+      "handheld",
+      "pc-gaming",
+      "oled",
+      "travel"
+    ]
+  },
+  {
+    "sku": "NX-HND-ALLYX",
+    "name": "ASUS ROG Ally X (1TB, 24GB RAM)",
+    "category": "handheld",
+    "price_usd": 799.99,
+    "stock": 7,
+    "specs": [
+      "Ryzen Z1 Extreme",
+      "24GB LPDDR5X",
+      "80Wh Battery",
+      "1080p 120Hz VRR"
+    ],
+    "tags": [
+      "portable",
+      "handheld",
+      "windows",
+      "1080p",
+      "aaa"
+    ]
+  },
+  {
+    "sku": "NX-PER-DSEDGE",
+    "name": "DualSense Edge Wireless Pro Controller",
+    "category": "peripheral",
+    "price_usd": 199.99,
+    "stock": 22,
+    "specs": [
+      "Replaceable Stick Modules",
+      "Adjustable Triggers",
+      "Back Buttons",
+      "Haptic Feedback"
+    ],
+    "tags": [
+      "controller",
+      "competitive",
+      "ps5",
+      "pc",
+      "pro"
+    ]
+  },
+  {
+    "sku": "NX-PER-NOVAP",
+    "name": "SteelSeries Arctis Nova Pro Wireless Headset",
+    "category": "peripheral",
+    "price_usd": 349.99,
+    "stock": 11,
+    "specs": [
+      "Active Noise Cancellation",
+      "Dual Hot-Swap Batteries",
+      "Hi-Res Audio",
+      "Multi-System Base"
+    ],
+    "tags": [
+      "headset",
+      "audio",
+      "wireless",
+      "competitive",
+      "pc",
+      "ps5"
+    ]
+  },
+  {
+    "sku": "NX-PER-GPROX2",
+    "name": "Logitech G Pro X Superlight 2 Wireless Mouse",
+    "category": "peripheral",
+    "price_usd": 159.0,
+    "stock": 30,
+    "specs": [
+      "60g Ultralight",
+      "HERO 2 32K Sensor",
+      "4000Hz Polling",
+      "LIGHTFORCE Switches"
+    ],
+    "tags": [
+      "mouse",
+      "esports",
+      "fps",
+      "pc",
+      "wireless"
+    ]
+  },
+  {
+    "sku": "NX-PER-WOOT60",
+    "name": "Wooting 60HE+ Rapid Trigger Gaming Keyboard",
+    "category": "peripheral",
+    "price_usd": 174.99,
+    "stock": 12,
+    "specs": [
+      "Hall Effect Analog Switches",
+      "0.1mm Rapid Trigger",
+      "60% Compact",
+      "USB-C"
+    ],
+    "tags": [
+      "keyboard",
+      "esports",
+      "fps",
+      "pc",
+      "competitive"
+    ]
+  },
+  {
+    "sku": "NX-STO-SN850X2",
+    "name": "WD_BLACK SN850X 2TB NVMe SSD with Heatsink",
+    "category": "storage",
+    "price_usd": 169.99,
+    "stock": 25,
+    "specs": [
+      "7300 MB/s Read",
+      "PCIe Gen4 x4",
+      "PS5 & PC Compatible",
+      "Integrated Heatsink"
+    ],
+    "tags": [
+      "ssd",
+      "storage",
+      "expansion",
+      "ps5",
+      "pc"
+    ]
+  },
+  {
+    "sku": "NX-VR-MQ3512",
+    "name": "Meta Quest 3 (512GB) Mixed Reality Headset",
+    "category": "vr",
+    "price_usd": 499.99,
+    "stock": 15,
+    "specs": [
+      "4K+ Infinite Display",
+      "Pancake Lenses",
+      "Snapdragon XR2 Gen 2",
+      "Touch Plus Controllers"
+    ],
+    "tags": [
+      "vr",
+      "mixed-reality",
+      "standalone",
+      "immersive"
+    ]
+  },
+  {
+    "sku": "NX-GAM-ERBUND",
+    "name": "Elden Ring: Shadow of the Erdtree Edition (PS5/PC Code)",
+    "category": "game",
+    "price_usd": 79.99,
+    "stock": 50,
+    "specs": [
+      "Base Game + Expansion",
+      "Digital Key",
+      "60FPS Performance Mode"
+    ],
+    "tags": [
+      "rpg",
+      "action",
+      "aaa",
+      "game"
+    ]
+  },
+  {
+    "sku": "NX-CON-PS530",
+    "name": "PlayStation 5 Pro 30th Anniversary Limited Bundle",
+    "category": "console",
+    "price_usd": 999.99,
+    "stock": 0,
+    "specs": [
+      "Collector Gray Finish",
+      "DualSense Edge Included",
+      "Numbered Edition"
+    ],
+    "tags": [
+      "collector",
+      "limited",
+      "ps5",
+      "out-of-stock"
+    ]
+  }
+]
