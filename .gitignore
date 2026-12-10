@@ -1,0 +1,21 @@
+# Entornos virtuales y caché de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Secretos y entorno local
+.env
+.env.local
+
+# Caché de herramientas de calidad
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Reportes CSV generados por el CLI
+results*.csv
