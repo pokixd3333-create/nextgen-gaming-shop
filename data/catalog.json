@@ -5,6 +5,7 @@
     "category": "console",
     "price_usd": 699.99,
     "stock": 14,
+    "image_url": "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&w=800&q=80",
     "specs": [
       "2TB Custom SSD",
       "4K 120Hz Ray Tracing",
@@ -25,6 +26,7 @@
     "category": "console",
     "price_usd": 599.99,
     "stock": 9,
+    "image_url": "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&w=800&q=80",
     "specs": [
       "2TB NVMe SSD",
       "4K 120FPS",
@@ -44,6 +46,7 @@
     "category": "handheld",
     "price_usd": 649.0,
     "stock": 18,
+    "image_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1675200/header.jpg",
     "specs": [
       "7.4-inch HDR OLED 90Hz",
       "1TB NVMe SSD",
@@ -64,6 +67,7 @@
     "category": "handheld",
     "price_usd": 799.99,
     "stock": 7,
+    "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/ROG%20ALLY%20-%202.jpg?width=800",
     "specs": [
       "Ryzen Z1 Extreme",
       "24GB LPDDR5X",
@@ -84,6 +88,7 @@
     "category": "peripheral",
     "price_usd": 199.99,
     "stock": 22,
+    "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Playstation%205%20DualSense%20controller%20in%20Midnight%20Black,%202026-02-07%20(front).jpg?width=800",
     "specs": [
       "Replaceable Stick Modules",
       "Adjustable Triggers",
@@ -104,6 +109,7 @@
     "category": "peripheral",
     "price_usd": 349.99,
     "stock": 11,
+    "image_url": "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=800&q=80",
     "specs": [
       "Active Noise Cancellation",
       "Dual Hot-Swap Batteries",
@@ -125,6 +131,7 @@
     "category": "peripheral",
     "price_usd": 159.0,
     "stock": 30,
+    "image_url": "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=80",
     "specs": [
       "60g Ultralight",
       "HERO 2 32K Sensor",
@@ -145,6 +152,7 @@
     "category": "peripheral",
     "price_usd": 174.99,
     "stock": 12,
+    "image_url": "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80",
     "specs": [
       "Hall Effect Analog Switches",
       "0.1mm Rapid Trigger",
@@ -165,6 +173,7 @@
     "category": "storage",
     "price_usd": 169.99,
     "stock": 25,
+    "image_url": "https://c1.neweggimages.com/productimage/nb640/20-250-272-05.jpg",
     "specs": [
       "7300 MB/s Read",
       "PCIe Gen4 x4",
@@ -185,6 +194,7 @@
     "category": "vr",
     "price_usd": 499.99,
     "stock": 15,
+    "image_url": "https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?auto=format&fit=crop&w=800&q=80",
     "specs": [
       "4K+ Infinite Display",
       "Pancake Lenses",
@@ -204,6 +214,7 @@
     "category": "game",
     "price_usd": 79.99,
     "stock": 50,
+    "image_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2778580/header.jpg",
     "specs": [
       "Base Game + Expansion",
       "Digital Key",
@@ -222,6 +233,7 @@
     "category": "console",
     "price_usd": 999.99,
     "stock": 0,
+    "image_url": "https://images.unsplash.com/photo-1607853202273-797f1c22a38e?auto=format&fit=crop&w=800&q=80",
     "specs": [
       "Collector Gray Finish",
       "DualSense Edge Included",

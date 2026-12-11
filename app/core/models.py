@@ -1,3 +1,6 @@
+# === INPUT_HARDENING_VALIDATORS ===
+import math
+import re as _re
 from enum import StrEnum
 
 from pydantic import (
@@ -7,6 +10,48 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+
+_SAFE_QUERY_RE = _re.compile(r"^[A-Za-z0-9 .,?!$'\-]+$")
+_SAFE_TOKEN_RE = _re.compile(r"^[A-Za-z0-9 _\-]+$")
+
+
+def sanitize_and_validate_query(value: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError("Query must be a valid text string.")
+    cleaned = _re.sub(r"[\x00-\x1f\x7f]", "", value).strip()
+    cleaned = _re.sub(r"\s{2,}", " ", cleaned)
+    if not cleaned:
+        raise ValueError("Query cannot be empty.")
+    if len(cleaned) > 500:
+        raise ValueError("Query exceeds the maximum length of 500 characters.")
+    if not _SAFE_QUERY_RE.fullmatch(cleaned):
+        raise ValueError(
+            "Only alphanumeric characters and basic punctuation (.,?!$' -) are allowed."
+        )
+    return cleaned
+
+
+def sanitize_and_validate_token(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = _re.sub(r"[\x00-\x1f\x7f]", "", value).strip()
+    if not cleaned:
+        return None
+    if len(cleaned) > 60:
+        raise ValueError("Field exceeds the maximum length of 60 characters.")
+    if not _SAFE_TOKEN_RE.fullmatch(cleaned):
+        raise ValueError(
+            "Only alphanumeric characters, spaces, hyphens, and underscores allowed."
+        )
+    return cleaned
+
+
+def validate_safe_budget(value: float | None) -> float | None:
+    if value is None:
+        return None
+    if not math.isfinite(value) or value <= 0 or value > 100000:
+        raise ValueError("Budget must be a finite number between 0.01 and 100000.")
+    return round(float(value), 2)
 
 
 class ProductCategory(StrEnum):
@@ -32,6 +77,7 @@ class CatalogItem(BaseModel):
     category: ProductCategory
     price_usd: float = Field(gt=0)
     stock: int = Field(ge=0)
+    image_url: str = Field(default="")
     specs: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
 
@@ -97,6 +143,7 @@ class EnrichedLineItem(BaseModel):
     sku: str
     name: str
     category: ProductCategory
+    image_url: str = ""
     unit_price_usd: float
     quantity: int
     subtotal_usd: float
@@ -106,6 +153,11 @@ class EnrichedLineItem(BaseModel):
 class AssistRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=10000)
     budget_usd: float | None = Field(default=None, gt=0, le=50000)
+
+    @field_validator("query")
+    @classmethod
+    def _validate_assist_inputs(cls, v: str) -> str:
+        return sanitize_and_validate_query(v)
 
     @field_validator("query")
     @classmethod
@@ -145,6 +197,7 @@ class AssistResponse(BaseModel):
                     sku=product.sku,
                     name=product.name,
                     category=product.category,
+                    image_url=product.image_url,
                     unit_price_usd=product.price_usd,
                     quantity=selection.quantity,
                     subtotal_usd=subtotal,

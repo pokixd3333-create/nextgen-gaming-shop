@@ -1,196 +1,349 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexusGear AI — Next-Gen Gaming Shop</title>
-  <link rel="stylesheet" href="/styles.css" />
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>NexusGear — Next-Gen Gaming Store</title>
+ <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <!-- Pure CSS Synthwave Background -->
-  <div class="synthwave-bg" aria-hidden="true">
-    <div class="synth-stars"></div>
-    <div class="synth-sun"></div>
-    <div class="synth-horizon"></div>
-    <div class="synth-grid-wrapper">
-      <div class="synth-grid"></div>
-    </div>
-  </div>
+ <!-- Pure CSS Synthwave / Outrun Backdrop -->
+ <div class="synthwave-bg" aria-hidden="true">
+ <div class="synth-stars"></div>
+ <div class="synth-sun"></div>
+ <div class="synth-horizon"></div>
+ <div class="synth-grid-wrapper">
+ <div class="synth-grid"></div>
+ </div>
+ </div>
 
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-badge">AI CONCIERGE</span>
-      <h1>NEXUSGEAR <span class="neon-pink">AI</span></h1>
-    </div>
-    <div class="topbar-actions">
-      <span id="health-pill" class="status-pill">Connecting...</span>
-      <button type="button" id="toggle-catalog-btn" class="btn btn-ghost">
-        Live Catalog (<span id="catalog-count">0</span>)
-      </button>
-      <button type="button" id="toggle-cart-btn" class="btn btn-neon-cyan">
-        Cart (<span id="cart-count">0</span>)
-      </button>
-    </div>
-  </header>
+ <!-- E-Commerce Top Navigation Bar -->
+ <header class="topbar">
+ <div class="brand">
+ <span class="brand-badge">NEXT-GEN</span>
+ <h1>NEXUS<span class="neon-pink">GEAR</span></h1>
+ </div>
 
-  <main class="container">
-    <!-- Main Column: Assistant and Results -->
-    <section class="main-column">
-      <div class="card glass-card">
-        <div class="card-header">
-          <h2>Smart Setup Configurator</h2>
-          <p class="subtitle">Describe what you want to play, your platform, or your budget, and we will build a bundle verified against live inventory.</p>
-        </div>
+ <nav class="store-tabs" role="tablist" aria-label="Store sections">
+ <button type="button" class="tab-btn active" data-tab="store" role="tab" aria-selected="true">
+ Explore Store
+ </button>
+ <button type="button" class="tab-btn tab-agent" data-tab="agent" role="tab" aria-selected="false">
+ <span class="pulse-dot"></span> AI Assistant
+ </button>
+ <button type="button" class="tab-btn" data-tab="cart" role="tab" aria-selected="false">
+ Cart (<span id="nav-cart-count">0</span>)
+ </button>
+ </nav>
 
-        <div class="presets">
-          <button type="button" class="preset-chip" data-query="I want a handheld console to play AAA titles at 1080p and wireless noise-canceling headphones." data-budget="1200">
-            AAA Handheld Pack ($1,200)
-          </button>
-          <button type="button" class="preset-chip" data-query="I am looking for an ultralight mouse and a magnetic keyboard for competitive PC FPS gaming." data-budget="350">
-            PC Esports Combo ($350)
-          </button>
-          <button type="button" class="preset-chip" data-query="I need a 4K living room console with a 2TB NVMe SSD expansion." data-budget="900">
-            4K Console + SSD ($900)
-          </button>
-          <button type="button" class="preset-chip" data-query="I am looking for something fun to play this weekend, not sure what yet." data-budget="">
-            Ambiguous Query (Test)
-          </button>
-        </div>
+ <div class="topbar-status">
+ <span id="health-pill" class="status-pill">Connecting...</span>
+ </div>
+ </header>
 
-        <form id="assist-form" novalidate>
-          <div class="form-group">
-            <label for="query-input">Your hardware or gaming query</label>
-            <textarea
-              id="query-input"
-              rows="4"
-              placeholder="e.g., I need a standalone VR headset or a next-gen console with Elden Ring under $800 USD..."
-            ></textarea>
-            <div class="input-meta">
-              <span id="char-hint">Automatically truncates above 4,000 characters</span>
-              <span id="char-counter">0 / 10,000</span>
-            </div>
-          </div>
+ <main class="container">
+ <!-- =====================================================
+ TAB 1: STOREFRONT (CATALOG WITH PHOTOS AND FILTERS)
+ ===================================================== -->
+ <section id="tab-store" class="tab-panel active">
+ <div class="hero-banner glass-card">
+ <div class="hero-content">
+ <span class="hero-kicker">HARDWARE · CONSOLES · ESPORTS · VR</span>
+ <h2>Equip Your Next-Generation Setup</h2>
+ <p>
+ Browse our live verified inventory or let our shopping assistant
+ build a custom bundle tailored to your exact budget.
+ </p>
+ <div class="hero-actions">
+ <button type="button" id="cta-open-agent" class="btn btn-primary">
+ Build Setup with Assistant →
+ </button>
+ <a href="#catalog-section" class="btn btn-neon-cyan">Browse Catalog</a>
+ </div>
+ </div>
+ <div class="hero-visual">
+ <img
+ src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=900&q=80"
+ alt="Synthwave Gaming Setup"
+ class="hero-img"
+ />
+ </div>
+ </div>
 
-          <div class="form-row">
-            <div class="form-group budget-group">
-              <label for="budget-input">Maximum budget (USD, optional)</label>
-              <input
-                type="number"
-                id="budget-input"
-                min="1"
-                max="50000"
-                step="0.01"
-                placeholder="e.g., 850.00"
-              />
-            </div>
+ <div id="catalog-section" class="store-toolbar glass-card">
+ <div class="category-filters" id="category-filters">
+ <button type="button" class="filter-chip active" data-category="all">All</button>
+ <button type="button" class="filter-chip" data-category="console">Consoles</button>
+ <button type="button" class="filter-chip" data-category="handheld">Handhelds</button>
+ <button type="button" class="filter-chip" data-category="peripheral">Peripherals</button>
+ <button type="button" class="filter-chip" data-category="vr">Virtual Reality</button>
+ <button type="button" class="filter-chip" data-category="storage">Storage</button>
+ <button type="button" class="filter-chip" data-category="game">Games</button>
+ </div>
 
-            <button type="submit" id="submit-btn" class="btn btn-primary" disabled>
-              <span id="btn-text">Generate Recommendation</span>
-              <span id="btn-spinner" class="spinner hidden" aria-hidden="true"></span>
-            </button>
-          </div>
-        </form>
+ <div class="search-box">
+ <input
+ type="search"
+ id="store-search"
+ placeholder="Search console, SSD, headset, SKU..."
+ aria-label="Search products"
+ / maxlength="120" autocomplete="off">
+ </div>
+ </div>
 
-        <div id="error-banner" class="alert alert-error hidden" role="alert"></div>
-      </div>
+ <div id="store-grid" class="product-grid">
+ <p class="empty-state">Loading store inventory...</p>
+ </div>
+ </section>
+ <!-- =====================================================
+ TAB 2: DEDICATED AI ASSISTANT WORKSPACE
+ ===================================================== -->
+ <section id="tab-agent" class="tab-panel hidden">
+ <div class="agent-workspace">
+ <!-- LEFT RAIL: COMPACT PROMPT DOCK & RECENT SESSIONS -->
+ <aside class="agent-rail">
+ <div class="card glass-card compact-prompt-card">
+ <div class="rail-header">
+ <span class="rail-title">Ask the Assistant</span>
+ <span id="char-counter" class="char-badge">0 / 10,000</span>
+ </div>
 
-      <!-- Result Card -->
-      <div id="result-card" class="card glass-card result-card hidden">
-        <div class="result-top">
-          <div>
-            <div class="badges-row">
-              <span id="res-intent" class="badge badge-intent">bundle_build</span>
-              <span id="res-confidence" class="badge badge-confidence">95% confidence</span>
-              <span id="res-budget-badge" class="badge hidden">Within budget</span>
-              <span id="res-specialist-badge" class="badge badge-warning hidden">
-                Human specialist required
-              </span>
-            </div>
-            <h3 id="res-title" class="bundle-title">Bundle Title</h3>
-          </div>
-          <div class="total-box">
-            <span class="total-label">VERIFIED TOTAL</span>
-            <span id="res-total" class="total-amount">$0.00</span>
-          </div>
-        </div>
+ <form id="assist-form" novalidate>
+ <div class="form-group compact-group">
+ <label for="query-input" class="sr-only">What are you looking for</label>
+ <textarea
+ id="query-input"
+ rows="2"
+ placeholder="Describe your setup, games, or target budget..."
+  maxlength="500" autocomplete="off"></textarea>
+ <div class="input-meta">
+ <span>Auto-trimmed at 4,000 chars</span>
+ </div>
+ </div>
 
-        <p id="res-summary" class="res-summary"></p>
+ <div class="compact-controls">
+ <div class="budget-field">
+ <label for="budget-input" class="sr-only">Max budget USD</label>
+ <input
+ type="number"
+ id="budget-input"
+ min="1"
+ max="50000"
+ step="0.01"
+ placeholder="Max USD (opt.)"
+ / max="100000" min="1" autocomplete="off">
+ </div>
 
-        <div id="res-warnings" class="alert alert-warning hidden"></div>
+ <button type="submit" id="submit-btn" class="btn btn-primary compact-submit" disabled>
+ <span id="btn-text">Ask Assistant</span>
+ <span id="btn-spinner" class="spinner hidden" aria-hidden="true"></span>
+ </button>
+ </div>
+ </form>
 
-        <div id="res-items-list" class="items-list"></div>
+ <div class="quick-fill-row">
+ <span class="quick-fill-label">Quick fill:</span>
+ <button type="button" class="preset-chip" data-query="I want a handheld console to play AAA titles at 1080p and wireless noise-canceling headphones." data-budget="1200">
+ Handheld ($1,200)
+ </button>
+ <button type="button" class="preset-chip" data-query="I am looking for an ultralight mouse and a magnetic keyboard for competitive PC FPS gaming." data-budget="350">
+ Esports ($350)
+ </button>
+ <button type="button" class="preset-chip" data-query="I need a 4K living-room console with a 2TB NVMe SSD expansion." data-budget="900">
+ 4K + SSD ($900)
+ </button>
+ <button type="button" class="preset-chip" data-query="I am looking for something fun to play this weekend, not sure what yet." data-budget="">
+ Ambiguous
+ </button>
+ </div>
 
-        <div class="concierge-box">
-          <div class="concierge-header">
-            <span class="concierge-label">AI Concierge Response</span>
-            <button type="button" id="copy-reply-btn" class="btn btn-small btn-ghost">
-              Copy response
-            </button>
-          </div>
-          <p id="res-reply" class="reply-text"></p>
-        </div>
+ <div id="error-banner" class="alert alert-error hidden" role="alert"></div>
+ </div>
 
-        <div class="result-actions">
-          <button type="button" id="add-bundle-cart-btn" class="btn btn-neon-cyan">
-            Add Full Bundle to Cart
-          </button>
-        </div>
-      </div>
-    </section>
+ <div class="card glass-card compact-history-card">
+ <div class="panel-header compact-panel-header">
+ <h3>Recent Sessions</h3>
+ <button type="button" id="clear-history-btn" class="btn btn-small btn-ghost">
+ Clear
+ </button>
+ </div>
+ <div id="history-list" class="history-list">
+ <p class="empty-state">No queries in this session yet.</p>
+ </div>
+ </div>
+ </aside>
 
-    <!-- Side Column: Cart + History -->
-    <aside class="side-column">
-      <!-- Shopping Cart -->
-      <div id="cart-panel" class="card glass-card">
-        <div class="panel-header">
-          <h3>Next-Gen Cart</h3>
-          <button type="button" id="clear-cart-btn" class="btn btn-small btn-ghost">
-            Clear
-          </button>
-        </div>
-        <div id="cart-items" class="cart-items">
-          <p class="empty-state">Your cart is empty.</p>
-        </div>
-        <div class="cart-footer">
-          <div class="cart-total-row">
-            <span>Subtotal:</span>
-            <strong id="cart-total">$0.00 USD</strong>
-          </div>
-          <button type="button" id="checkout-btn" class="btn btn-primary full-width" disabled>
-            Simulate Instant Checkout
-          </button>
-          <p id="checkout-msg" class="checkout-msg hidden"></p>
-        </div>
-      </div>
+ <!-- MAIN CENTER STAGE: AI ASSISTANT SPOTLIGHT -->
+ <div class="agent-stage">
+ <div class="card glass-card assistant-stage-header">
+ <div class="assistant-identity">
+ <div class="assistant-orb" aria-hidden="true">
+ <div class="assistant-orb-core">AI</div>
+ </div>
+ <div>
+ <div class="assistant-kicker-row">
+ <span class="brand-badge">NEXUSGEAR AI ASSISTANT</span>
+ <span class="live-status-tag">LIVE STOCK &amp; BUDGET ENGINE</span>
+ </div>
+ <h2>NexusGear Shopping Assistant</h2>
+ <p class="assistant-tagline">
+ Real-time bundle architect. Every SKU, spec, and price is verified against live inventory.
+ </p>
+ </div>
+ </div>
+ </div>
 
-      <!-- Session History -->
-      <div class="card glass-card">
-        <div class="panel-header">
-          <h3>Session History (Max. 10)</h3>
-          <button type="button" id="clear-history-btn" class="btn btn-small btn-ghost">
-            Clear
-          </button>
-        </div>
-        <div id="history-list" class="history-list">
-          <p class="empty-state">No queries in this session yet.</p>
-        </div>
-      </div>
-    </aside>
-  </main>
+ <!-- INITIAL INTERACTIVE ASSISTANT STAGE (SHOWN BEFORE FIRST QUERY) -->
+ <div id="agent-welcome-stage" class="card glass-card welcome-stage-card">
+ <div class="welcome-stage-top">
+ <h3>Launch a Guided Build</h3>
+ <p>Select a scenario below to let the Assistant assemble a verified setup immediately, or type your own request on the left.</p>
+ </div>
 
-  <!-- Live Catalog Modal -->
-  <div id="catalog-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-content glass-card">
-      <div class="panel-header">
-        <h3>Live Available Inventory (<code>catalog.json</code>)</h3>
-        <button type="button" id="close-catalog-btn" class="btn btn-small btn-ghost">
-          Close ✕
-        </button>
-      </div>
-      <div id="catalog-grid" class="catalog-grid"></div>
-    </div>
-  </div>
+ <div class="starter-grid">
+ <button type="button" class="stage-starter-card" data-query="I want a handheld console to play AAA titles at 1080p and wireless noise-canceling headphones." data-budget="1200">
+ <span class="starter-tag">PORTABLE RIG · $1,200</span>
+ <h4>AAA Handheld + ANC Audio</h4>
+ <p>High-refresh portable gaming paired with low-latency wireless headphones.</p>
+ <span class="starter-cta">Run with Assistant →</span>
+ </button>
 
-  <script src="/app.js"></script>
+ <button type="button" class="stage-starter-card" data-query="I am looking for an ultralight mouse and a magnetic keyboard for competitive PC FPS gaming." data-budget="350">
+ <span class="starter-tag">ESPORTS PRO · $350</span>
+ <h4>Competitive PC FPS Peripherals</h4>
+ <p>Sub-60g wireless precision and Hall-effect rapid-trigger responsiveness.</p>
+ <span class="starter-cta">Run with Assistant →</span>
+ </button>
+
+ <button type="button" class="stage-starter-card" data-query="I need a 4K living-room console with a 2TB NVMe SSD expansion." data-budget="900">
+ <span class="starter-tag">4K LIVING ROOM · $900</span>
+ <h4>Next-Gen 4K Console + 2TB NVMe</h4>
+ <p>Flagship 4K console bundled with high-speed internal storage expansion.</p>
+ <span class="starter-cta">Run with Assistant →</span>
+ </button>
+ </div>
+ </div>
+
+ <!-- RECOMMENDED BUNDLE RESULT STAGE -->
+ <div id="result-card" class="card glass-card result-card hidden">
+ <div class="result-nav-bar">
+ <button type="button" id="back-to-stage-btn" class="btn btn-small btn-ghost">Back to Guided Builds
+ </button>
+ </div>
+ <div class="result-top">
+ <div>
+ <div class="badges-row">
+ <span id="res-intent" class="badge badge-intent">bundle_build</span>
+ <span id="res-confidence" class="badge badge-confidence">95% match</span>
+ <span id="res-budget-badge" class="badge hidden">Within budget</span>
+ <span id="res-specialist-badge" class="badge badge-warning hidden">
+ Human specialist required
+ </span>
+ </div>
+ <h3 id="res-title" class="bundle-title">Bundle Title</h3>
+ </div>
+ <div class="total-box">
+ <span class="total-label">BUNDLE TOTAL</span>
+ <span id="res-total" class="total-amount">$0.00</span>
+ </div>
+ </div>
+
+ <div class="concierge-box assistant-callout">
+ <div class="concierge-header">
+ <span class="concierge-label">✦ Assistant Recommendation</span>
+ <button type="button" id="copy-reply-btn" class="btn btn-small btn-ghost">
+ Copy note
+ </button>
+ </div>
+ <p id="res-reply" class="reply-text"></p>
+ </div>
+
+ <p id="res-summary" class="res-summary"></p>
+ <div id="res-warnings" class="alert alert-warning hidden"></div>
+ <div id="res-items-list" class="items-list"></div>
+
+ <div class="result-actions">
+ <button type="button" id="add-bundle-cart-btn" class="btn btn-primary">
+ Add Full Bundle to Cart →
+ </button>
+ </div>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- =====================================================
+ TAB 3: SHOPPING CART AND CHECKOUT
+ ===================================================== -->
+ <section id="tab-cart" class="tab-panel hidden">
+ <div class="cart-layout">
+ <div class="card glass-card">
+ <div class="panel-header">
+ <h2>Your Shopping Cart</h2>
+ <button type="button" id="clear-cart-btn" class="btn btn-small btn-ghost">
+ Empty cart
+ </button>
+ </div>
+ <div id="cart-items" class="cart-items-full">
+ <p class="empty-state">Your cart is empty. Explore the store or ask the Assistant for a bundle.</p>
+ </div>
+ </div>
+
+ <div class="card glass-card cart-summary-card">
+ <h3>Order Summary</h3>
+ <div class="summary-line">
+ <span>Selected items:</span>
+ <strong id="summary-units">0</strong>
+ </div>
+ <div class="summary-line">
+ <span>Insured priority shipping:</span>
+ <span class="neon-cyan">FREE</span>
+ </div>
+ <div class="summary-total">
+ <span>Total due:</span>
+ <strong id="cart-total">$0.00 USD</strong>
+ </div>
+ <button type="button" id="checkout-btn" class="btn btn-primary full-width" disabled>
+ Complete Checkout
+ </button>
+ <p id="checkout-msg" class="checkout-msg hidden"></p>
+ </div>
+ </div>
+ </section>
+ </main>
+
+ <script src="/app.js"></script>
+<!-- PRODUCT_DETAIL_MODAL_START -->
+<div id="productDetailModal" class="nx-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nxModalTitle" hidden>
+ <div class="nx-modal-dialog">
+ <button type="button" id="nxModalCloseBtn" class="nx-modal-close" aria-label="Close product details">&times;</button>
+ <div class="nx-modal-grid">
+ <div class="nx-modal-media">
+ <span id="nxModalCategory" class="nx-modal-badge">CATEGORY</span>
+ <div class="nx-modal-image-frame">
+ <img id="nxModalImage" src="" alt="Product preview" />
+ </div>
+ <div class="nx-modal-meta-strip">
+ <span id="nxModalSku" class="nx-modal-sku">SKU: --</span>
+ <span id="nxModalStock" class="nx-modal-stock">In Stock</span>
+ </div>
+ </div>
+ <div class="nx-modal-content">
+ <h2 id="nxModalTitle" class="nx-modal-title">Product Name</h2>
+ <div id="nxModalPrice" class="nx-modal-price">$0.00</div>
+ <p id="nxModalDescription" class="nx-modal-description"></p>
+ <div class="nx-modal-specs-box">
+ <h3 class="nx-modal-specs-heading">Key Features &amp; Specifications</h3>
+ <ul id="nxModalSpecsList" class="nx-modal-specs-list"></ul>
+ </div>
+ <div class="nx-modal-actions">
+ <button type="button" id="nxModalAddToCartBtn" class="nx-modal-btn-primary">Add to Cart</button>
+ <button type="button" id="nxModalSecondaryCloseBtn" class="nx-modal-btn-secondary">Close</button>
+ </div>
+ </div>
+ </div>
+ </div>
+</div>
+<!-- PRODUCT_DETAIL_MODAL_END -->
 </body>
 </html>

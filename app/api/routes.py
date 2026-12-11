@@ -21,7 +21,6 @@ router = APIRouter(tags=["store-api"])
 class HealthResponse(BaseModel):
     status: str
     service: str
-    model: str
     catalog_count: int
 
 
@@ -47,8 +46,7 @@ def health_check(
 
     return HealthResponse(
         status="ok",
-        service="nexusgear-ai",
-        model=settings.model_name,
+        service="nexusgear-store",
         catalog_count=len(items),
     )
 
