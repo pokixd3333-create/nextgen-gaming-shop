@@ -105,4 +105,4 @@ docker compose down
 
 ## Live Deployment
 
-- **Production Storefront & API:** https://nexusgear-app.onrender.com
+- **Production Storefront & API:** https://nextgen-gaming-shop.onrender.com
