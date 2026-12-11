@@ -1,0 +1,31 @@
+# Version control and local environments
+.git
+.gitignore
+.venv
+venv
+env
+
+# Secrets and local environment overrides
+.env
+.env.*
+!.env.example
+
+# Python caches and test artifacts
+__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+htmlcov
+
+# Development-only suites and evaluation samples
+tests
+samples
+
+# Documentation and container build files
+*.md
+!README.md
+Dockerfile
+.dockerignore
