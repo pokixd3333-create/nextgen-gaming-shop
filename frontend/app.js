@@ -141,7 +141,7 @@ document.getElementById("store-search").addEventListener("input", (e) => {
 function setLoading(isLoading) {
   submitBtn.disabled = isLoading || queryInput.value.trim().length === 0;
   btnText.textContent = isLoading
-    &middot; "Analyzing setup..."
+    ? "Analyzing setup..."
     : "Ask Assistant";
   btnSpinner.classList.toggle("hidden", !isLoading);
 }
@@ -216,7 +216,7 @@ function setFollowupLoading(isLoading) {
   if (!followupSubmitBtn) return;
   followupSubmitBtn.disabled = isLoading || followupInput.value.trim().length === 0;
   followupInput.disabled = isLoading;
-  if (followupBtnText) followupBtnText.textContent = isLoading &middot; "Sending..." : "Send";
+  if (followupBtnText) followupBtnText.textContent = isLoading ? "Sending..." : "Send";
   if (followupBtnSpinner) followupBtnSpinner.classList.toggle("hidden", !isLoading);
 }
 
@@ -236,7 +236,7 @@ function scrollChatThreadToBottom(smooth = true) {
   if (!thread) return;
   thread.scrollTo({
     top: thread.scrollHeight,
-    behavior: smooth &middot; "smooth" : "auto",
+    behavior: smooth ? "smooth" : "auto",
   });
 }
 
@@ -256,7 +256,7 @@ function buildConversationHistoryPayload() {
       const itemsSummary = (turn.response.items || [])
         .map((it) => `${it.name} (${it.sku}, $${it.unit_price_usd})`)
         .join("; ");
-      const summaryText = `${turn.response.reply_message} [Recommended: ${turn.response.bundle_title} - Total $${turn.response.total_price_usd}${itemsSummary &middot; " | Items: " + itemsSummary : ""}]`;
+      const summaryText = `${turn.response.reply_message} [Recommended: ${turn.response.bundle_title} - Total $${turn.response.total_price_usd}${itemsSummary ? " | Items: " + itemsSummary : ""}]`;
       turns.push({ role: "assistant", content: summaryText.slice(0, 4000) });
     }
   });
@@ -270,24 +270,24 @@ function createAssistantBundleCard(data) {
   let budgetBadgeHtml = "";
   if (data.within_budget !== null && data.within_budget !== undefined) {
     budgetBadgeHtml = data.within_budget
-      &middot; '<span class="badge badge-ok">Within budget</span>'
+      ? '<span class="badge badge-ok">Within budget</span>'
       : '<span class="badge badge-warning">Exceeds budget</span>';
   }
 
   const specialistBadgeHtml = data.needs_specialist
-    &middot; '<span class="badge badge-warning">Human specialist required</span>'
+    ? '<span class="badge badge-warning">Human specialist required</span>'
     : "";
 
   const warningsHtml =
     data.warnings && data.warnings.length > 0
-      &middot; `<div class="alert alert-warning">${esc(data.warnings.join(" "))}</div>`
+      ? `<div class="alert alert-warning">${esc(data.warnings.join(" "))}</div>`
       : "";
 
   const hasItems = Array.isArray(data.items) && data.items.length > 0;
 
   wrapper.innerHTML = `
     <div class="chat-msg-meta">
-      <span class="chat-sender-ai">NexusGear AI</span>
+      <span class="chat-sender-ai">? NexusGear AI</span>
       <span>${nowTimeLabel()}</span>
     </div>
     <div class="card glass-card chat-bundle-card">
@@ -309,7 +309,7 @@ function createAssistantBundleCard(data) {
 
       <div class="concierge-box assistant-callout">
         <div class="concierge-header">
-          <span class="concierge-label">Assistant Recommendation</span>
+          <span class="concierge-label">? Assistant Recommendation</span>
           <button type="button" class="btn btn-small btn-ghost chat-copy-btn">Copy note</button>
         </div>
         <p class="reply-text">${esc(data.reply_message)}</p>
@@ -320,7 +320,7 @@ function createAssistantBundleCard(data) {
       <div class="items-list chat-items-list"></div>
 
       <div class="result-actions">
-        <button type="button" class="btn btn-primary chat-add-bundle-btn" ${hasItems &middot; "" : "disabled"}>
+        <button type="button" class="btn btn-primary chat-add-bundle-btn" ${hasItems ? "" : "disabled"}>
           Add Full Bundle to Cart ?
         </button>
       </div>
@@ -346,7 +346,7 @@ function createAssistantBundleCard(data) {
         </div>
         <div class="line-item-price">
           <strong>${formatUSD(item.subtotal_usd)}</strong><br/>
-          <span class="product-sku">${item.quantity} &middot; ${formatUSD(item.unit_price_usd)}</span>
+          <span class="product-sku">${item.quantity} ? ${formatUSD(item.unit_price_usd)}</span>
         </div>
       `;
       row.querySelector("img").addEventListener("error", (e) => {
@@ -382,7 +382,7 @@ function appendUserMessageBubble(query, budgetUsd, timestamp = nowTimeLabel()) {
   bubble.className = "chat-msg chat-msg-user";
   const budgetTag =
     budgetUsd !== null && budgetUsd !== undefined && budgetUsd !== ""
-      &middot; `<span class="chat-budget-pill">Budget: ${formatUSD(Number(budgetUsd))}</span>`
+      ? `<span class="chat-budget-pill">Budget: ${formatUSD(Number(budgetUsd))}</span>`
       : "";
 
   bubble.innerHTML = `
@@ -551,13 +551,13 @@ function renderHistory() {
     const price = entry.total_price_usd ?? entry.response?.total_price_usd ?? 0;
     const preview = entry.first_query || entry.query || "";
     const msgCount = Array.isArray(entry.turns)
-      &middot; ` &middot; ${Math.ceil(entry.turns.length / 2)} msg`
+      ? ` ? ${Math.ceil(entry.turns.length / 2)} msg`
       : "";
 
     btn.innerHTML = `
       <div class="history-item-top">
         <span>${esc(title)}</span>
-        <span>${formatUSD(price)} &middot; ${esc(entry.timestamp || "")}${msgCount}</span>
+        <span>${formatUSD(price)} ? ${esc(entry.timestamp || "")}${msgCount}</span>
       </div>
       <div class="history-item-query">${esc(preview)}</div>
     `;
@@ -582,7 +582,7 @@ async function runAssistantTurn({ query, budgetVal, isFollowUp }) {
     clearFollowupError();
   }
 
-  const historyPayload = isFollowUp &middot; buildConversationHistoryPayload() : [];
+  const historyPayload = isFollowUp ? buildConversationHistoryPayload() : [];
   const payload = {
     query,
     budget_usd: budgetVal,
@@ -628,7 +628,7 @@ async function runAssistantTurn({ query, budgetVal, isFollowUp }) {
     if (!res.ok) {
       const detail =
         typeof data.detail === "string"
-          &middot; data.detail
+          ? data.detail
           : "The query exceeds the allowed limits (check character length or budget).";
       if (isFollowUp) {
         showFollowupError(detail);
@@ -718,7 +718,7 @@ function renderCart() {
       <img src="${esc(thumbSrc)}" alt="${esc(item.name)}" class="line-item-thumb" />
       <div class="line-item-info">
         <h4>${esc(item.name)}</h4>
-        <span class="product-sku">${esc(item.sku)} &middot; ${formatUSD(item.unit_price_usd)} ea</span>
+        <span class="product-sku">${esc(item.sku)} ? ${formatUSD(item.unit_price_usd)} ea</span>
       </div>
       <div class="qty-controls">
         <button type="button" class="btn btn-small btn-ghost dec-btn">-</button>
@@ -797,7 +797,7 @@ document.getElementById("assist-form").addEventListener("submit", async (e) => {
   const query = queryInput.value.trim();
   if (!query) return;
   const rawBudget = budgetInput.value.trim();
-  const budgetVal = rawBudget &middot; Number(rawBudget) : null;
+  const budgetVal = rawBudget ? Number(rawBudget) : null;
   await runAssistantTurn({ query, budgetVal, isFollowUp: false });
 });
 
@@ -850,7 +850,7 @@ document.querySelectorAll(".stage-starter-card").forEach((card) => {
   card.addEventListener("click", () => {
     const query = (card.dataset.query || "").trim();
     const rawBudget = (card.dataset.budget || "").trim();
-    const budgetVal = rawBudget &middot; Number(rawBudget) : null;
+    const budgetVal = rawBudget ? Number(rawBudget) : null;
     if (!query) return;
     runAssistantTurn({ query, budgetVal, isFollowUp: false });
   });
@@ -860,28 +860,6 @@ const newChatBtn = document.getElementById("new-chat-btn");
 if (newChatBtn) {
   newChatBtn.addEventListener("click", () => {
     resetChatSession();
-  });
-}
-
-const HERO_MINIMIZED_KEY = "nx_hero_minimized";
-const assistantHeroCard = document.getElementById("assistant-hero-card");
-const toggleHeroBtn = document.getElementById("toggle-hero-btn");
-
-function applyHeroMinimizedState(minimized) {
-  if (!assistantHeroCard || !toggleHeroBtn) return;
-  assistantHeroCard.classList.toggle("is-minimized", minimized);
-  toggleHeroBtn.setAttribute("aria-expanded", String(!minimized));
-  toggleHeroBtn.title = minimized &middot; "Expand header" : "Minimize header";
-}
-
-if (toggleHeroBtn && assistantHeroCard) {
-  const savedState = sessionStorage.getItem(HERO_MINIMIZED_KEY) === "1";
-  applyHeroMinimizedState(savedState);
-
-  toggleHeroBtn.addEventListener("click", () => {
-    const nextState = !assistantHeroCard.classList.contains("is-minimized");
-    sessionStorage.setItem(HERO_MINIMIZED_KEY, nextState &middot; "1" : "0");
-    applyHeroMinimizedState(nextState);
   });
 }
 
@@ -911,7 +889,7 @@ initStore();
         const response = await fetch("/api/v1/catalog?in_stock_only=false");
         if (!response.ok) return [];
         const data = await response.json();
-        catalogCache = Array.isArray(data) &middot; data : (data.items || []);
+        catalogCache = Array.isArray(data) ? data : (data.items || []);
       } catch (_err) {
         catalogCache = [];
       } finally {
@@ -1022,7 +1000,7 @@ initStore();
         .filter((s) => s.length > 3);
       clauses.slice(0, 4).forEach((clause, idx) => {
         items.push({
-          label: idx === 0 &middot; "Core Highlight" : `Feature ${idx + 1}`,
+          label: idx === 0 ? "Core Highlight" : `Feature ${idx + 1}`,
           value: clause.charAt(0).toUpperCase() + clause.slice(1),
         });
       });
@@ -1071,14 +1049,14 @@ initStore();
 
     const inStock = Number(product.stock) > 0;
     stockEl.textContent = inStock
-      &middot; `In Stock (${product.stock} available)`
+      ? `In Stock (${product.stock} available)`
       : "Out of Stock";
     stockEl.classList.toggle("is-out", !inStock);
 
     titleEl.textContent = product.name;
     const rawPrice = product.unit_price ?? product.price ?? product.price_usd ?? 0;
     const numericPrice = Number(rawPrice);
-    priceEl.textContent = Number.isFinite(numericPrice) &middot; `$${numericPrice.toFixed(2)}` : "$0.00";
+    priceEl.textContent = Number.isFinite(numericPrice) ? `$${numericPrice.toFixed(2)}` : "$0.00";
     descEl.textContent = product.description || "Verified NexusGear gaming hardware.";
 
     specsListEl.innerHTML = "";
@@ -1092,7 +1070,7 @@ initStore();
     }
 
     addBtn.disabled = !inStock;
-    addBtn.textContent = inStock &middot; "Add to Cart" : "Out of Stock";
+    addBtn.textContent = inStock ? "Add to Cart" : "Out of Stock";
 
     modal.hidden = false;
     document.body.style.overflow = "hidden";
@@ -1324,7 +1302,7 @@ initStore();
   const nativeFetch = window.fetch.bind(window);
   window.fetch = async function hardenedFetch(resource, init) {
     try {
-      const url = typeof resource === "string" &middot; resource : resource?.url || "";
+      const url = typeof resource === "string" ? resource : resource?.url || "";
       if (url.includes("/api/v1/assist") && init && typeof init.body === "string") {
         const payload = JSON.parse(init.body);
         if (typeof payload.query === "string") {
