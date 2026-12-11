@@ -102,3 +102,7 @@ Check container status or stop the service:
 docker compose ps
 docker compose down
 ```
+
+## Live Deployment
+
+- **Production Storefront & API:** https://nexusgear-app.onrender.com
