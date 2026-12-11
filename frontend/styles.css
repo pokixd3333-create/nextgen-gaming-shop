@@ -1827,17 +1827,6 @@ select,
   flex-shrink: 0;
 }
 
-.followup-budget-wrap input {
-  width: 118px;
-  height: 42px;
-  padding: 0 0.7rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #f7f4ff;
-  font-size: 0.88rem;
-}
-
 .followup-send-btn {
   height: 42px;
   padding: 0 1.15rem;
@@ -1906,20 +1895,7 @@ select,
   }
 
   .followup-form {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .followup-actions {
-    justify-content: space-between;
-  }
-
-  .followup-budget-wrap {
-    flex: 1;
-  }
-
-  .followup-budget-wrap input {
-    width: 100%;
+    align-items: flex-end;
   }
 }
 /* === CONTINUOUS_CHAT_UI_END === */
@@ -1940,8 +1916,7 @@ input[type="number"] {
   appearance: textfield;
 }
 
-#budget-input,
-#followup-budget-input {
+#budget-input {
   padding-left: 0.75rem;
   padding-right: 0.75rem;
   text-overflow: ellipsis;

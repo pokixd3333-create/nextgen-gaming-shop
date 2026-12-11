@@ -176,7 +176,6 @@ let chatTurns = [];
 
 const followupForm = document.getElementById("followup-form");
 const followupInput = document.getElementById("followup-input");
-const followupBudgetInput = document.getElementById("followup-budget-input");
 const followupSubmitBtn = document.getElementById("followup-submit-btn");
 const followupBtnText = document.getElementById("followup-btn-text");
 const followupBtnSpinner = document.getElementById("followup-btn-spinner");
@@ -217,7 +216,6 @@ function setFollowupLoading(isLoading) {
   if (!followupSubmitBtn) return;
   followupSubmitBtn.disabled = isLoading || followupInput.value.trim().length === 0;
   followupInput.disabled = isLoading;
-  if (followupBudgetInput) followupBudgetInput.disabled = isLoading;
   if (followupBtnText) followupBtnText.textContent = isLoading ? "Sending..." : "Send";
   if (followupBtnSpinner) followupBtnSpinner.classList.toggle("hidden", !isLoading);
 }
@@ -450,7 +448,6 @@ function resetChatSession() {
     followupInput.value = "";
     autoResizeFollowupInput();
   }
-  if (followupBudgetInput) followupBudgetInput.value = "";
   clearError();
   clearFollowupError();
   updateCharCounter();
@@ -525,7 +522,6 @@ function restoreChatSession(sessionEntry) {
     }
   });
 
-  if (followupBudgetInput) followupBudgetInput.value = lastBudget;
   thread.scrollTop = thread.scrollHeight;
   thread.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "end" });
   followupInput?.focus();
@@ -576,9 +572,6 @@ async function runAssistantTurn({ query, budgetVal, isFollowUp }) {
     if (thread) thread.innerHTML = "";
     clearError();
     clearFollowupError();
-    if (followupBudgetInput) {
-      followupBudgetInput.value = budgetVal !== null ? String(budgetVal) : "";
-    }
   } else {
     clearFollowupError();
   }
@@ -822,9 +815,7 @@ if (followupForm) {
     e.preventDefault();
     const query = followupInput.value.trim();
     if (!query) return;
-    const rawBudget = followupBudgetInput ? followupBudgetInput.value.trim() : "";
-    const budgetVal = rawBudget ? Number(rawBudget) : null;
-    await runAssistantTurn({ query, budgetVal, isFollowUp: true });
+    await runAssistantTurn({ query, budgetVal: null, isFollowUp: true });
   });
 }
 
