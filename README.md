@@ -87,3 +87,18 @@ pytest -v
 
 - **v1 (Baseline):** Initial structured JSON extraction and strict blocking of non-existent catalog SKUs. Exhibited occasional intent ambiguity between `upgrade_advice` and `compatibility_check`.
 - **v2 (Calibrated):** Introduces an explicit decision rubric across all 5 supported intents, strict handling of out-of-stock or out-of-catalog requests (`out_of_scope` + `confidence < 0.5`), English-only storefront responses, and calibrated few-shot examples.
+
+## Docker Deployment
+
+Build and start the containerized storefront in the background:
+
+```powershell
+docker compose up -d --build
+```
+
+Check container status or stop the service:
+
+```powershell
+docker compose ps
+docker compose down
+```

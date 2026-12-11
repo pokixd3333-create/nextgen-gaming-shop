@@ -1,0 +1,12 @@
+services:
+  nexusgear-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexusgear-app
+    image: nextgen-gaming-shop:latest
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
