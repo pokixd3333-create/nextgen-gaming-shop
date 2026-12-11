@@ -171,68 +171,125 @@ function updateCharCounter() {
   submitBtn.disabled = trimmedLen === 0;
 }
 
-function renderRecommendation(data) {
-  latestRecommendation = data;
-  const welcomeStage = document.getElementById("agent-welcome-stage");
-  if (welcomeStage) welcomeStage.classList.add("hidden");
-  resultCard.classList.remove("hidden");
+let activeChatId = null;
+let chatTurns = [];
 
-  document.getElementById("res-intent").textContent = data.intent;
-  document.getElementById("res-confidence").textContent =
-    `${Math.round(data.confidence * 100)}% match`;
-  document.getElementById("res-title").textContent = data.bundle_title;
-  document.getElementById("res-total").textContent = formatUSD(data.total_price_usd);
-  document.getElementById("res-summary").textContent = data.summary;
-  document.getElementById("res-reply").textContent = data.reply_message;
+function esc(val) {
+  if (typeof window.nxEscapeHtml === "function") {
+    return window.nxEscapeHtml(val);
+  }
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
-  const specialistBadge = document.getElementById("res-specialist-badge");
-  specialistBadge.classList.toggle("hidden", !data.needs_specialist);
+function nowTimeLabel() {
+  return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
 
-  const budgetBadge = document.getElementById("res-budget-badge");
-  if (data.within_budget === null) {
-    budgetBadge.classList.add("hidden");
-  } else {
-    budgetBadge.classList.remove("hidden", "badge-ok", "badge-warning");
-    if (data.within_budget) {
-      budgetBadge.textContent = "Within budget";
-      budgetBadge.classList.add("badge-ok");
-    } else {
-      budgetBadge.textContent = "Exceeds budget";
-      budgetBadge.classList.add("badge-warning");
+function buildConversationHistoryPayload() {
+  const turns = [];
+  chatTurns.forEach((turn) => {
+    if (turn.role === "user" && turn.query) {
+      turns.push({ role: "user", content: turn.query.slice(0, 4000) });
+    } else if (turn.role === "assistant" && turn.response) {
+      const itemsSummary = (turn.response.items || [])
+        .map((it) => `${it.name} (${it.sku}, $${it.unit_price_usd})`)
+        .join("; ");
+      const summaryText = `${turn.response.reply_message} [Recommended: ${turn.response.bundle_title} - Total $${turn.response.total_price_usd}${itemsSummary ? " | Items: " + itemsSummary : ""}]`;
+      turns.push({ role: "assistant", content: summaryText.slice(0, 4000) });
     }
+  });
+  return turns.slice(-10);
+}
+
+function createAssistantBundleCard(data) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "chat-msg chat-msg-assistant";
+
+  let budgetBadgeHtml = "";
+  if (data.within_budget !== null && data.within_budget !== undefined) {
+    budgetBadgeHtml = data.within_budget
+      ? '<span class="badge badge-ok">Within budget</span>'
+      : '<span class="badge badge-warning">Exceeds budget</span>';
   }
 
-  const warningsBox = document.getElementById("res-warnings");
-  if (data.warnings && data.warnings.length > 0) {
-    warningsBox.textContent = data.warnings.join("");
-    warningsBox.classList.remove("hidden");
-  } else {
-    warningsBox.classList.add("hidden");
-  }
+  const specialistBadgeHtml = data.needs_specialist
+    ? '<span class="badge badge-warning">Human specialist required</span>'
+    : "";
 
-  const itemsList = document.getElementById("res-items-list");
-  itemsList.innerHTML = "";
-  if (!data.items || data.items.length === 0) {
+  const warningsHtml =
+    data.warnings && data.warnings.length > 0
+      ? `<div class="alert alert-warning">${esc(data.warnings.join(" "))}</div>`
+      : "";
+
+  const hasItems = Array.isArray(data.items) && data.items.length > 0;
+
+  wrapper.innerHTML = `
+    <div class="chat-msg-meta">
+      <span class="chat-sender-ai">? NexusGear AI</span>
+      <span>${nowTimeLabel()}</span>
+    </div>
+    <div class="card glass-card chat-bundle-card">
+      <div class="result-top">
+        <div>
+          <div class="badges-row">
+            <span class="badge badge-intent">${esc(data.intent)}</span>
+            <span class="badge badge-confidence">${Math.round((data.confidence || 0) * 100)}% match</span>
+            ${budgetBadgeHtml}
+            ${specialistBadgeHtml}
+          </div>
+          <h3 class="bundle-title">${esc(data.bundle_title)}</h3>
+        </div>
+        <div class="total-box">
+          <span class="total-label">BUNDLE TOTAL</span>
+          <span class="total-amount">${formatUSD(data.total_price_usd)}</span>
+        </div>
+      </div>
+
+      <div class="concierge-box assistant-callout">
+        <div class="concierge-header">
+          <span class="concierge-label">? Assistant Recommendation</span>
+          <button type="button" class="btn btn-small btn-ghost chat-copy-btn">Copy note</button>
+        </div>
+        <p class="reply-text">${esc(data.reply_message)}</p>
+      </div>
+
+      <p class="res-summary">${esc(data.summary)}</p>
+      ${warningsHtml}
+      <div class="items-list chat-items-list"></div>
+
+      <div class="result-actions">
+        <button type="button" class="btn btn-primary chat-add-bundle-btn" ${hasItems ? "" : "disabled"}>
+          Add Full Bundle to Cart ?
+        </button>
+      </div>
+    </div>
+  `;
+
+  const itemsList = wrapper.querySelector(".chat-items-list");
+  if (!hasItems) {
     itemsList.innerHTML =
-      '<p class="empty-state">No specific items were selected for this query.</p>';
-    document.getElementById("add-bundle-cart-btn").disabled = true;
+      '<p class="empty-state">No specific items were selected for this message.</p>';
   } else {
-    document.getElementById("add-bundle-cart-btn").disabled = false;
     data.items.forEach((item) => {
       const row = document.createElement("div");
       row.className = "line-item";
       const thumbSrc = item.image_url || buildFallbackSvg(item.name);
 
       row.innerHTML = `
-        <img onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='360' viewBox='0 0 600 360'><rect width='100%' height='100%' fill='%230e0624'/><text x='50%' y='50%' fill='%2300f0ff' font-family='sans-serif' font-size='20' text-anchor='middle' dominant-baseline='middle'>NEXUSGEAR HARDWARE</text></svg>';" src="${thumbSrc}" alt="${item.name}" class="line-item-thumb" />
+        <img src="${esc(thumbSrc)}" alt="${esc(item.name)}" class="line-item-thumb" />
         <div class="line-item-info">
-          <h4>${item.name}</h4>
-          <span class="product-sku">${item.sku}</span>
-          <p class="line-item-reason">${item.reason}</p>
+          <h4>${esc(item.name)}</h4>
+          <span class="product-sku">${esc(item.sku)}</span>
+          <p class="line-item-reason">${esc(item.reason)}</p>
         </div>
         <div class="line-item-price">
           <strong>${formatUSD(item.subtotal_usd)}</strong><br/>
-          <span class="product-sku">${item.quantity} × ${formatUSD(item.unit_price_usd)}</span>
+          <span class="product-sku">${item.quantity} ? ${formatUSD(item.unit_price_usd)}</span>
         </div>
       `;
       row.querySelector("img").addEventListener("error", (e) => {
@@ -241,6 +298,106 @@ function renderRecommendation(data) {
       itemsList.appendChild(row);
     });
   }
+
+  wrapper.querySelector(".chat-copy-btn").addEventListener("click", async (e) => {
+    await navigator.clipboard.writeText(data.reply_message || "");
+    const btn = e.currentTarget;
+    btn.textContent = "Copied!";
+    setTimeout(() => {
+      btn.textContent = "Copy note";
+    }, 1500);
+  });
+
+  wrapper.querySelector(".chat-add-bundle-btn").addEventListener("click", () => {
+    if (!data.items) return;
+    data.items.forEach((item) => addItemToCart(item));
+    switchTab("cart");
+  });
+
+  return wrapper;
+}
+
+function appendUserMessageBubble(query, budgetUsd, timestamp = nowTimeLabel()) {
+  const welcomeStage = document.getElementById("agent-welcome-stage");
+  const thread = document.getElementById("chat-thread");
+  if (welcomeStage) welcomeStage.classList.add("hidden");
+  thread.classList.remove("hidden");
+
+  const bubble = document.createElement("div");
+  bubble.className = "chat-msg chat-msg-user";
+  const budgetTag =
+    budgetUsd !== null && budgetUsd !== undefined && budgetUsd !== ""
+      ? `<span class="chat-budget-pill">Budget: ${formatUSD(Number(budgetUsd))}</span>`
+      : "";
+
+  bubble.innerHTML = `
+    <div class="chat-msg-meta">
+      <span>You</span>
+      <span>${esc(timestamp)}</span>
+    </div>
+    <div class="chat-user-bubble">
+      <p>${esc(query)}</p>
+      ${budgetTag}
+    </div>
+  `;
+  thread.appendChild(bubble);
+  thread.scrollTop = thread.scrollHeight;
+  bubble.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+function appendTypingIndicator() {
+  const thread = document.getElementById("chat-thread");
+  removeTypingIndicator();
+  const typing = document.createElement("div");
+  typing.id = "chat-typing-indicator";
+  typing.className = "chat-msg chat-msg-assistant";
+  typing.innerHTML = `
+    <div class="chat-typing-bubble">
+      <span class="chat-typing-dot"></span>
+      <span class="chat-typing-dot"></span>
+      <span class="chat-typing-dot"></span>
+      <span>Checking live stock &amp; assembling options...</span>
+    </div>
+  `;
+  thread.appendChild(typing);
+  typing.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+function removeTypingIndicator() {
+  const existing = document.getElementById("chat-typing-indicator");
+  if (existing) existing.remove();
+}
+
+function renderRecommendation(data) {
+  latestRecommendation = data;
+  const welcomeStage = document.getElementById("agent-welcome-stage");
+  const thread = document.getElementById("chat-thread");
+  if (welcomeStage) welcomeStage.classList.add("hidden");
+  thread.classList.remove("hidden");
+  removeTypingIndicator();
+
+  const cardEl = createAssistantBundleCard(data);
+  thread.appendChild(cardEl);
+  cardEl.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+function resetChatSession() {
+  activeChatId = null;
+  chatTurns = [];
+  latestRecommendation = null;
+  removeTypingIndicator();
+  const thread = document.getElementById("chat-thread");
+  if (thread) {
+    thread.innerHTML = "";
+    thread.classList.add("hidden");
+  }
+  const welcomeStage = document.getElementById("agent-welcome-stage");
+  if (welcomeStage) {
+    welcomeStage.classList.remove("hidden");
+  }
+  queryInput.value = "";
+  clearError();
+  updateCharCounter();
 }
 
 function getHistory() {
@@ -251,15 +408,64 @@ function getHistory() {
   }
 }
 
-function saveToHistory(query, response) {
-  const history = getHistory();
-  history.unshift({
-    timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    query,
-    response,
-  });
-  sessionStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, MAX_HISTORY)));
+function saveSessionToHistory() {
+  if (chatTurns.length === 0) return;
+  const sessions = getHistory();
+  if (!activeChatId) {
+    activeChatId = `chat_${Date.now()}`;
+  }
+  const firstUser = chatTurns.find((t) => t.role === "user");
+  const lastAssistant = [...chatTurns].reverse().find((t) => t.role === "assistant");
+  const sessionRecord = {
+    id: activeChatId,
+    timestamp: nowTimeLabel(),
+    title: lastAssistant?.response?.bundle_title || "Active Chat",
+    total_price_usd: lastAssistant?.response?.total_price_usd || 0,
+    first_query: firstUser?.query || "",
+    turns: chatTurns,
+  };
+
+  const filtered = sessions.filter((s) => s.id !== activeChatId);
+  filtered.unshift(sessionRecord);
+  sessionStorage.setItem(HISTORY_KEY, JSON.stringify(filtered.slice(0, MAX_HISTORY)));
   renderHistory();
+}
+
+function restoreChatSession(sessionEntry) {
+  const thread = document.getElementById("chat-thread");
+  const welcomeStage = document.getElementById("agent-welcome-stage");
+  thread.innerHTML = "";
+  clearError();
+
+  // Backward compatibility with legacy single-turn session entries
+  if (!Array.isArray(sessionEntry.turns) && sessionEntry.query && sessionEntry.response) {
+    activeChatId = `legacy_${Date.now()}`;
+    chatTurns = [
+      { role: "user", query: sessionEntry.query, budget_usd: null, timestamp: sessionEntry.timestamp },
+      { role: "assistant", response: sessionEntry.response, timestamp: sessionEntry.timestamp },
+    ];
+  } else {
+    activeChatId = sessionEntry.id || `chat_${Date.now()}`;
+    chatTurns = sessionEntry.turns || [];
+  }
+
+  if (chatTurns.length === 0) {
+    resetChatSession();
+    return;
+  }
+
+  if (welcomeStage) welcomeStage.classList.add("hidden");
+  thread.classList.remove("hidden");
+
+  chatTurns.forEach((turn) => {
+    if (turn.role === "user") {
+      appendUserMessageBubble(turn.query, turn.budget_usd, turn.timestamp);
+    } else if (turn.role === "assistant" && turn.response) {
+      latestRecommendation = turn.response;
+      thread.appendChild(createAssistantBundleCard(turn.response));
+    }
+  });
+  thread.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
 function renderHistory() {
@@ -276,21 +482,27 @@ function renderHistory() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "history-item";
+    const title = entry.title || entry.response?.bundle_title || "Assistant Chat";
+    const price = entry.total_price_usd ?? entry.response?.total_price_usd ?? 0;
+    const preview = entry.first_query || entry.query || "";
+    const msgCount = Array.isArray(entry.turns)
+      ? ` ? ${Math.ceil(entry.turns.length / 2)} msg`
+      : "";
+
     btn.innerHTML = `
       <div class="history-item-top">
-        <span>${entry.response.bundle_title}</span>
-        <span>${formatUSD(entry.response.total_price_usd)} · ${entry.timestamp}</span>
+        <span>${esc(title)}</span>
+        <span>${formatUSD(price)} ? ${esc(entry.timestamp || "")}${msgCount}</span>
       </div>
-      <div class="history-item-query">${entry.query}</div>
+      <div class="history-item-query">${esc(preview)}</div>
     `;
     btn.addEventListener("click", () => {
-      queryInput.value = entry.query;
-      updateCharCounter();
-      renderRecommendation(entry.response);
+      restoreChatSession(entry);
     });
     container.appendChild(btn);
   });
 }
+
 /* =========================================
    SHOPPING CART
    ========================================= */
@@ -341,16 +553,16 @@ function renderCart() {
     const thumbSrc = item.image_url || buildFallbackSvg(item.name);
 
     row.innerHTML = `
-      <img onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='360' viewBox='0 0 600 360'><rect width='100%' height='100%' fill='%230e0624'/><text x='50%' y='50%' fill='%2300f0ff' font-family='sans-serif' font-size='20' text-anchor='middle' dominant-baseline='middle'>NEXUSGEAR HARDWARE</text></svg>';" src="${thumbSrc}" alt="${item.name}" class="line-item-thumb" />
+      <img src="${esc(thumbSrc)}" alt="${esc(item.name)}" class="line-item-thumb" />
       <div class="line-item-info">
-        <h4>${item.name}</h4>
-        <span class="product-sku">${item.sku} · ${formatUSD(item.unit_price_usd)} ea</span>
+        <h4>${esc(item.name)}</h4>
+        <span class="product-sku">${esc(item.sku)} ? ${formatUSD(item.unit_price_usd)} ea</span>
       </div>
       <div class="qty-controls">
         <button type="button" class="btn btn-small btn-ghost dec-btn">-</button>
         <strong>${item.quantity}</strong>
         <button type="button" class="btn btn-small btn-ghost inc-btn">+</button>
-        <button type="button" class="btn btn-small btn-ghost del-btn">✕</button>
+        <button type="button" class="btn btn-small btn-ghost del-btn">?</button>
       </div>
     `;
 
@@ -410,10 +622,21 @@ document.querySelectorAll(".preset-chip").forEach((chip) => {
     budgetInput.value = chip.dataset.budget || "";
     clearError();
     updateCharCounter();
+    queryInput.focus();
   });
 });
 
 queryInput.addEventListener("input", updateCharCounter);
+
+// Send message on Enter (Shift+Enter adds a newline)
+queryInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    if (queryInput.value.trim().length > 0 && !submitBtn.disabled) {
+      document.getElementById("assist-form").requestSubmit();
+    }
+  }
+});
 
 document.getElementById("assist-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -423,12 +646,30 @@ document.getElementById("assist-form").addEventListener("submit", async (e) => {
   if (!query) return;
 
   const rawBudget = budgetInput.value.trim();
+  const budgetVal = rawBudget ? Number(rawBudget) : null;
+  const historyPayload = buildConversationHistoryPayload();
+
   const payload = {
     query,
-    budget_usd: rawBudget ? Number(rawBudget) : null,
+    budget_usd: budgetVal,
+    history: historyPayload,
   };
 
+  const turnTime = nowTimeLabel();
+  appendUserMessageBubble(query, budgetVal, turnTime);
+  chatTurns.push({
+    role: "user",
+    query,
+    budget_usd: budgetVal,
+    timestamp: turnTime,
+  });
+  saveSessionToHistory();
+
+  queryInput.value = "";
+  updateCharCounter();
+  appendTypingIndicator();
   setLoading(true);
+
   try {
     const res = await fetch("/api/v1/assist", {
       method: "POST",
@@ -437,6 +678,8 @@ document.getElementById("assist-form").addEventListener("submit", async (e) => {
     });
 
     const data = await res.json();
+    removeTypingIndicator();
+
     if (!res.ok) {
       const detail =
         typeof data.detail === "string"
@@ -447,28 +690,19 @@ document.getElementById("assist-form").addEventListener("submit", async (e) => {
     }
 
     renderRecommendation(data);
-    saveToHistory(query, data);
+    chatTurns.push({
+      role: "assistant",
+      response: data,
+      timestamp: nowTimeLabel(),
+    });
+    saveSessionToHistory();
   } catch {
+    removeTypingIndicator();
     showError("Could not connect to the NexusGear server.");
   } finally {
     setLoading(false);
+    queryInput.focus();
   }
-});
-
-document.getElementById("copy-reply-btn").addEventListener("click", async () => {
-  if (!latestRecommendation) return;
-  await navigator.clipboard.writeText(latestRecommendation.reply_message);
-  const btn = document.getElementById("copy-reply-btn");
-  btn.textContent = "Copied!";
-  setTimeout(() => {
-    btn.textContent = "Copy recommendation";
-  }, 1500);
-});
-
-document.getElementById("add-bundle-cart-btn").addEventListener("click", () => {
-  if (!latestRecommendation || !latestRecommendation.items) return;
-  latestRecommendation.items.forEach((item) => addItemToCart(item));
-  switchTab("cart");
 });
 
 document.getElementById("clear-cart-btn").addEventListener("click", () => {
@@ -479,7 +713,7 @@ document.getElementById("clear-cart-btn").addEventListener("click", () => {
 
 document.getElementById("checkout-btn").addEventListener("click", () => {
   const msg = document.getElementById("checkout-msg");
-  msg.textContent = "order confirmed! Your gear is ready for shipment.";
+  msg.textContent = "Order confirmed! Your gear is ready for shipment.";
   msg.classList.remove("hidden");
   cart = [];
   renderCart();
@@ -500,15 +734,12 @@ document.querySelectorAll(".stage-starter-card").forEach((card) => {
   });
 });
 
-document.getElementById("back-to-stage-btn").addEventListener("click", () => {
-  resultCard.classList.add("hidden");
-  const welcomeStage = document.getElementById("agent-welcome-stage");
-  if (welcomeStage) welcomeStage.classList.remove("hidden");
-  queryInput.value = "";
-  budgetInput.value = "";
-  clearError();
-  updateCharCounter();
-});
+const newChatBtn = document.getElementById("new-chat-btn");
+if (newChatBtn) {
+  newChatBtn.addEventListener("click", () => {
+    resetChatSession();
+  });
+}
 
 initStore();
 

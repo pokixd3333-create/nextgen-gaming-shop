@@ -2,6 +2,7 @@
 import math
 import re as _re
 from enum import StrEnum
+from typing import Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -150,9 +151,25 @@ class EnrichedLineItem(BaseModel):
     reason: str
 
 
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=4000)
+
+    @field_validator("content")
+    @classmethod
+    def _validate_turn_content(cls, value: str, info: Any) -> str:
+        cleaned = value.replace("\x00", "").strip()
+        if not cleaned:
+            raise ValueError("Chat turn content cannot be empty.")
+        if getattr(info, "data", {}).get("role") == "user":
+            return sanitize_and_validate_query(cleaned)
+        return cleaned[:4000]
+
+
 class AssistRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=10000)
     budget_usd: float | None = Field(default=None, gt=0, le=50000)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=20)
 
     @field_validator("query")
     @classmethod

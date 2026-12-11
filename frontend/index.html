@@ -4,7 +4,7 @@
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
  <title>NexusGear — Next-Gen Gaming Store</title>
- <link rel="stylesheet" href="/styles.css?v=2" />
+ <link rel="stylesheet" href="/styles.css?v=3" />
   <meta name="theme-color" content="#090414">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -117,10 +117,10 @@
  <textarea
  id="query-input"
  rows="2"
- placeholder="Describe your setup, games, or target budget..."
+ placeholder="Ask a follow-up or describe your setup..."
   maxlength="500" autocomplete="off"></textarea>
  <div class="input-meta">
- <span>Auto-trimmed at 4,000 chars</span>
+ <span>Enter to send ? Shift+Enter for new line</span>
  </div>
  </div>
 
@@ -190,9 +190,12 @@
  </div>
  <h2>NexusGear Shopping Assistant</h2>
  <p class="assistant-tagline">
- Real-time bundle architect. Every SKU, spec, and price is verified against live inventory.
+ Continuous AI chat. Ask follow-ups, adjust budgets, or compare gear without resetting your session.
  </p>
  </div>
+ <button type="button" id="new-chat-btn" class="btn btn-small btn-ghost new-chat-btn">
+ + New Chat
+ </button>
  </div>
  </div>
 
@@ -227,51 +230,8 @@
  </div>
  </div>
 
- <!-- RECOMMENDED BUNDLE RESULT STAGE -->
- <div id="result-card" class="card glass-card result-card hidden">
- <div class="result-nav-bar">
- <button type="button" id="back-to-stage-btn" class="btn btn-small btn-ghost">Back to Guided Builds
- </button>
- </div>
- <div class="result-top">
- <div>
- <div class="badges-row">
- <span id="res-intent" class="badge badge-intent">bundle_build</span>
- <span id="res-confidence" class="badge badge-confidence">95% match</span>
- <span id="res-budget-badge" class="badge hidden">Within budget</span>
- <span id="res-specialist-badge" class="badge badge-warning hidden">
- Human specialist required
- </span>
- </div>
- <h3 id="res-title" class="bundle-title">Bundle Title</h3>
- </div>
- <div class="total-box">
- <span class="total-label">BUNDLE TOTAL</span>
- <span id="res-total" class="total-amount">$0.00</span>
- </div>
- </div>
-
- <div class="concierge-box assistant-callout">
- <div class="concierge-header">
- <span class="concierge-label">✦ Assistant Recommendation</span>
- <button type="button" id="copy-reply-btn" class="btn btn-small btn-ghost">
- Copy note
- </button>
- </div>
- <p id="res-reply" class="reply-text"></p>
- </div>
-
- <p id="res-summary" class="res-summary"></p>
- <div id="res-warnings" class="alert alert-warning hidden"></div>
- <div id="res-items-list" class="items-list"></div>
-
- <div class="result-actions">
- <button type="button" id="add-bundle-cart-btn" class="btn btn-primary">
- Add Full Bundle to Cart →
- </button>
- </div>
- </div>
- </div>
+ <!-- CONTINUOUS CHAT THREAD STAGE -->
+ <div id="chat-thread" class="chat-thread hidden" aria-live="polite"></div> </div>
  </div>
  </section>
 
@@ -315,7 +275,7 @@
  </section>
  </main>
 
- <script src="/app.js?v=4"></script>
+ <script src="/app.js?v=6"></script>
 <!-- PRODUCT_DETAIL_MODAL_START -->
 <div id="productDetailModal" class="nx-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nxModalTitle" hidden>
  <div class="nx-modal-dialog">

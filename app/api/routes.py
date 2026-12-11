@@ -88,6 +88,7 @@ def create_recommendation(
         return recommend_products(
             query=payload.query,
             budget_usd=payload.budget_usd,
+            history=payload.history,
             llm_client=llm_client,
             settings=settings,
         )

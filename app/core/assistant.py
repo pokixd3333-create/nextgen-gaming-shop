@@ -9,7 +9,7 @@ from app.core.catalog import (
 )
 from app.core.config import Settings, get_settings
 from app.core.llm import LLMClient, LLMServiceError, OpenAILLMClient
-from app.core.models import AssistResponse, LLMRecommendationOutput
+from app.core.models import AssistResponse, ChatTurn, LLMRecommendationOutput
 from app.core.prompts import PromptLoader
 
 logger = logging.getLogger(__name__)
@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 def recommend_products(
     query: str,
     budget_usd: float | None = None,
+    history: list[ChatTurn] | None = None,
     llm_client: LLMClient | None = None,
     settings: Settings | None = None,
 ) -> AssistResponse:
@@ -45,6 +46,20 @@ def recommend_products(
         catalog_json=catalog_json,
         budget_usd=budget_usd,
     )
+    if history:
+        recent_turns = history[-10:]
+        formatted_turns = "\n".join(
+            f"- {turn.role.upper()}: {turn.content.strip()}"
+            for turn in recent_turns
+            if turn.content.strip()
+        )
+        if formatted_turns:
+            user_prompt = (
+                "=== CONVERSATION HISTORY (USE FOR FOLLOW-UP CONTEXT) ===\n"
+                f"{formatted_turns}\n\n"
+                "=== CURRENT CUSTOMER REQUEST ===\n"
+                f"{user_prompt}"
+            )
 
     client = llm_client or OpenAILLMClient(active_settings)
     raw_output = client.complete_json(system_prompt, user_prompt)
