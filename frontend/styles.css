@@ -1720,6 +1720,8 @@ select,
   overflow-y: auto;
   padding-right: 0.25rem;
   scroll-behavior: smooth;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
 }
 
 .chat-msg {
@@ -1880,8 +1882,8 @@ select,
 
 @media (max-width: 900px) {
   .chat-thread {
-    max-height: none;
-    overflow-y: visible;
+    max-height: 54dvh;
+    overflow-y: auto;
   }
 
   .chat-user-bubble {

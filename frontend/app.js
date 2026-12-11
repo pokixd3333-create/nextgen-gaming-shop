@@ -231,6 +231,15 @@ function autoResizeFollowupInput() {
   followupInput.style.height = `${Math.min(followupInput.scrollHeight, 130)}px`;
 }
 
+function scrollChatThreadToBottom(smooth = true) {
+  const thread = document.getElementById("chat-thread");
+  if (!thread) return;
+  thread.scrollTo({
+    top: thread.scrollHeight,
+    behavior: smooth ? "smooth" : "auto",
+  });
+}
+
 function openChatWorkspace() {
   const welcomeStage = document.getElementById("agent-welcome-stage");
   const workspace = document.getElementById("chat-workspace");
@@ -387,8 +396,7 @@ function appendUserMessageBubble(query, budgetUsd, timestamp = nowTimeLabel()) {
     </div>
   `;
   thread.appendChild(bubble);
-  thread.scrollTop = thread.scrollHeight;
-  bubble.scrollIntoView({ behavior: "smooth", block: "end" });
+  scrollChatThreadToBottom(true);
 }
 
 function appendTypingIndicator() {
@@ -406,8 +414,7 @@ function appendTypingIndicator() {
     </div>
   `;
   thread.appendChild(typing);
-  thread.scrollTop = thread.scrollHeight;
-  typing.scrollIntoView({ behavior: "smooth", block: "end" });
+  scrollChatThreadToBottom(true);
 }
 
 function removeTypingIndicator() {
@@ -423,8 +430,7 @@ function renderRecommendation(data) {
 
   const cardEl = createAssistantBundleCard(data);
   thread.appendChild(cardEl);
-  thread.scrollTop = thread.scrollHeight;
-  cardEl.scrollIntoView({ behavior: "smooth", block: "end" });
+  scrollChatThreadToBottom(true);
 }
 
 function resetChatSession() {
@@ -653,7 +659,9 @@ async function runAssistantTurn({ query, budgetVal, isFollowUp }) {
     } else {
       setLoading(false);
     }
-    followupInput?.focus();
+    if (window.matchMedia("(pointer: fine)").matches) {
+      followupInput?.focus({ preventScroll: true });
+    }
   }
 }
 
