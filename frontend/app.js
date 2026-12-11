@@ -174,6 +174,14 @@ function updateCharCounter() {
 let activeChatId = null;
 let chatTurns = [];
 
+const followupForm = document.getElementById("followup-form");
+const followupInput = document.getElementById("followup-input");
+const followupBudgetInput = document.getElementById("followup-budget-input");
+const followupSubmitBtn = document.getElementById("followup-submit-btn");
+const followupBtnText = document.getElementById("followup-btn-text");
+const followupBtnSpinner = document.getElementById("followup-btn-spinner");
+const followupErrorBanner = document.getElementById("followup-error-banner");
+
 function esc(val) {
   if (typeof window.nxEscapeHtml === "function") {
     return window.nxEscapeHtml(val);
@@ -188,6 +196,48 @@ function esc(val) {
 
 function nowTimeLabel() {
   return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function showFollowupError(message) {
+  if (!followupErrorBanner) {
+    showError(message);
+    return;
+  }
+  followupErrorBanner.textContent = message;
+  followupErrorBanner.classList.remove("hidden");
+}
+
+function clearFollowupError() {
+  if (!followupErrorBanner) return;
+  followupErrorBanner.textContent = "";
+  followupErrorBanner.classList.add("hidden");
+}
+
+function setFollowupLoading(isLoading) {
+  if (!followupSubmitBtn) return;
+  followupSubmitBtn.disabled = isLoading || followupInput.value.trim().length === 0;
+  followupInput.disabled = isLoading;
+  if (followupBudgetInput) followupBudgetInput.disabled = isLoading;
+  if (followupBtnText) followupBtnText.textContent = isLoading ? "Sending..." : "Send";
+  if (followupBtnSpinner) followupBtnSpinner.classList.toggle("hidden", !isLoading);
+}
+
+function updateFollowupButtonState() {
+  if (!followupSubmitBtn || !followupInput) return;
+  followupSubmitBtn.disabled = followupInput.value.trim().length === 0;
+}
+
+function autoResizeFollowupInput() {
+  if (!followupInput) return;
+  followupInput.style.height = "auto";
+  followupInput.style.height = `${Math.min(followupInput.scrollHeight, 130)}px`;
+}
+
+function openChatWorkspace() {
+  const welcomeStage = document.getElementById("agent-welcome-stage");
+  const workspace = document.getElementById("chat-workspace");
+  if (welcomeStage) welcomeStage.classList.add("hidden");
+  if (workspace) workspace.classList.remove("hidden");
 }
 
 function buildConversationHistoryPayload() {
@@ -318,10 +368,8 @@ function createAssistantBundleCard(data) {
 }
 
 function appendUserMessageBubble(query, budgetUsd, timestamp = nowTimeLabel()) {
-  const welcomeStage = document.getElementById("agent-welcome-stage");
+  openChatWorkspace();
   const thread = document.getElementById("chat-thread");
-  if (welcomeStage) welcomeStage.classList.add("hidden");
-  thread.classList.remove("hidden");
 
   const bubble = document.createElement("div");
   bubble.className = "chat-msg chat-msg-user";
@@ -360,6 +408,7 @@ function appendTypingIndicator() {
     </div>
   `;
   thread.appendChild(typing);
+  thread.scrollTop = thread.scrollHeight;
   typing.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
@@ -370,14 +419,13 @@ function removeTypingIndicator() {
 
 function renderRecommendation(data) {
   latestRecommendation = data;
-  const welcomeStage = document.getElementById("agent-welcome-stage");
+  openChatWorkspace();
   const thread = document.getElementById("chat-thread");
-  if (welcomeStage) welcomeStage.classList.add("hidden");
-  thread.classList.remove("hidden");
   removeTypingIndicator();
 
   const cardEl = createAssistantBundleCard(data);
   thread.appendChild(cardEl);
+  thread.scrollTop = thread.scrollHeight;
   cardEl.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
@@ -386,18 +434,27 @@ function resetChatSession() {
   chatTurns = [];
   latestRecommendation = null;
   removeTypingIndicator();
+
   const thread = document.getElementById("chat-thread");
-  if (thread) {
-    thread.innerHTML = "";
-    thread.classList.add("hidden");
-  }
+  if (thread) thread.innerHTML = "";
+
+  const workspace = document.getElementById("chat-workspace");
+  if (workspace) workspace.classList.add("hidden");
+
   const welcomeStage = document.getElementById("agent-welcome-stage");
-  if (welcomeStage) {
-    welcomeStage.classList.remove("hidden");
-  }
+  if (welcomeStage) welcomeStage.classList.remove("hidden");
+
   queryInput.value = "";
+  budgetInput.value = "";
+  if (followupInput) {
+    followupInput.value = "";
+    autoResizeFollowupInput();
+  }
+  if (followupBudgetInput) followupBudgetInput.value = "";
   clearError();
+  clearFollowupError();
   updateCharCounter();
+  updateFollowupButtonState();
 }
 
 function getHistory() {
@@ -433,11 +490,10 @@ function saveSessionToHistory() {
 
 function restoreChatSession(sessionEntry) {
   const thread = document.getElementById("chat-thread");
-  const welcomeStage = document.getElementById("agent-welcome-stage");
   thread.innerHTML = "";
   clearError();
+  clearFollowupError();
 
-  // Backward compatibility with legacy single-turn session entries
   if (!Array.isArray(sessionEntry.turns) && sessionEntry.query && sessionEntry.response) {
     activeChatId = `legacy_${Date.now()}`;
     chatTurns = [
@@ -454,18 +510,25 @@ function restoreChatSession(sessionEntry) {
     return;
   }
 
-  if (welcomeStage) welcomeStage.classList.add("hidden");
-  thread.classList.remove("hidden");
+  openChatWorkspace();
+  let lastBudget = "";
 
   chatTurns.forEach((turn) => {
     if (turn.role === "user") {
       appendUserMessageBubble(turn.query, turn.budget_usd, turn.timestamp);
+      if (turn.budget_usd !== null && turn.budget_usd !== undefined && turn.budget_usd !== "") {
+        lastBudget = String(turn.budget_usd);
+      }
     } else if (turn.role === "assistant" && turn.response) {
       latestRecommendation = turn.response;
       thread.appendChild(createAssistantBundleCard(turn.response));
     }
   });
+
+  if (followupBudgetInput) followupBudgetInput.value = lastBudget;
+  thread.scrollTop = thread.scrollHeight;
   thread.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "end" });
+  followupInput?.focus();
 }
 
 function renderHistory() {
@@ -501,6 +564,104 @@ function renderHistory() {
     });
     container.appendChild(btn);
   });
+}
+
+async function runAssistantTurn({ query, budgetVal, isFollowUp }) {
+  if (!isFollowUp) {
+    // Left-rail Agent launcher or Guided Build always starts a clean session
+    activeChatId = null;
+    chatTurns = [];
+    latestRecommendation = null;
+    const thread = document.getElementById("chat-thread");
+    if (thread) thread.innerHTML = "";
+    clearError();
+    clearFollowupError();
+    if (followupBudgetInput) {
+      followupBudgetInput.value = budgetVal !== null ? String(budgetVal) : "";
+    }
+  } else {
+    clearFollowupError();
+  }
+
+  const historyPayload = isFollowUp ? buildConversationHistoryPayload() : [];
+  const payload = {
+    query,
+    budget_usd: budgetVal,
+    history: historyPayload,
+  };
+
+  const turnTime = nowTimeLabel();
+  appendUserMessageBubble(query, budgetVal, turnTime);
+  chatTurns.push({
+    role: "user",
+    query,
+    budget_usd: budgetVal,
+    timestamp: turnTime,
+  });
+  saveSessionToHistory();
+
+  if (isFollowUp && followupInput) {
+    followupInput.value = "";
+    autoResizeFollowupInput();
+    updateFollowupButtonState();
+  } else {
+    queryInput.value = "";
+    updateCharCounter();
+  }
+
+  appendTypingIndicator();
+  if (isFollowUp) {
+    setFollowupLoading(true);
+  } else {
+    setLoading(true);
+  }
+
+  try {
+    const res = await fetch("/api/v1/assist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+    removeTypingIndicator();
+
+    if (!res.ok) {
+      const detail =
+        typeof data.detail === "string"
+          ? data.detail
+          : "The query exceeds the allowed limits (check character length or budget).";
+      if (isFollowUp) {
+        showFollowupError(detail);
+      } else {
+        showError(detail);
+      }
+      return;
+    }
+
+    renderRecommendation(data);
+    chatTurns.push({
+      role: "assistant",
+      response: data,
+      timestamp: nowTimeLabel(),
+    });
+    saveSessionToHistory();
+  } catch {
+    removeTypingIndicator();
+    const netMsg = "Could not connect to the NexusGear server.";
+    if (isFollowUp) {
+      showFollowupError(netMsg);
+    } else {
+      showError(netMsg);
+    }
+  } finally {
+    if (isFollowUp) {
+      setFollowupLoading(false);
+    } else {
+      setLoading(false);
+    }
+    followupInput?.focus();
+  }
 }
 
 /* =========================================
@@ -594,6 +755,7 @@ async function initStore() {
   renderHistory();
   renderCart();
   updateCharCounter();
+  updateFollowupButtonState();
 
   try {
     const [healthRes, catRes] = await Promise.all([
@@ -628,82 +790,43 @@ document.querySelectorAll(".preset-chip").forEach((chip) => {
 
 queryInput.addEventListener("input", updateCharCounter);
 
-// Send message on Enter (Shift+Enter adds a newline)
-queryInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.shiftKey) {
-    e.preventDefault();
-    if (queryInput.value.trim().length > 0 && !submitBtn.disabled) {
-      document.getElementById("assist-form").requestSubmit();
-    }
-  }
-});
-
+// Initial Agent Launcher Form -> starts a fresh session
 document.getElementById("assist-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  clearError();
-
   const query = queryInput.value.trim();
   if (!query) return;
-
   const rawBudget = budgetInput.value.trim();
   const budgetVal = rawBudget ? Number(rawBudget) : null;
-  const historyPayload = buildConversationHistoryPayload();
-
-  const payload = {
-    query,
-    budget_usd: budgetVal,
-    history: historyPayload,
-  };
-
-  const turnTime = nowTimeLabel();
-  appendUserMessageBubble(query, budgetVal, turnTime);
-  chatTurns.push({
-    role: "user",
-    query,
-    budget_usd: budgetVal,
-    timestamp: turnTime,
-  });
-  saveSessionToHistory();
-
-  queryInput.value = "";
-  updateCharCounter();
-  appendTypingIndicator();
-  setLoading(true);
-
-  try {
-    const res = await fetch("/api/v1/assist", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    const data = await res.json();
-    removeTypingIndicator();
-
-    if (!res.ok) {
-      const detail =
-        typeof data.detail === "string"
-          ? data.detail
-          : "The query exceeds the allowed limits (check character length or budget).";
-      showError(detail);
-      return;
-    }
-
-    renderRecommendation(data);
-    chatTurns.push({
-      role: "assistant",
-      response: data,
-      timestamp: nowTimeLabel(),
-    });
-    saveSessionToHistory();
-  } catch {
-    removeTypingIndicator();
-    showError("Could not connect to the NexusGear server.");
-  } finally {
-    setLoading(false);
-    queryInput.focus();
-  }
+  await runAssistantTurn({ query, budgetVal, isFollowUp: false });
 });
+
+// Dedicated Follow-Up Chat Composer -> continues active conversation
+if (followupInput) {
+  followupInput.addEventListener("input", () => {
+    updateFollowupButtonState();
+    autoResizeFollowupInput();
+  });
+
+  followupInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (followupInput.value.trim().length > 0 && !followupSubmitBtn.disabled) {
+        followupForm.requestSubmit();
+      }
+    }
+  });
+}
+
+if (followupForm) {
+  followupForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const query = followupInput.value.trim();
+    if (!query) return;
+    const rawBudget = followupBudgetInput ? followupBudgetInput.value.trim() : "";
+    const budgetVal = rawBudget ? Number(rawBudget) : null;
+    await runAssistantTurn({ query, budgetVal, isFollowUp: true });
+  });
+}
 
 document.getElementById("clear-cart-btn").addEventListener("click", () => {
   cart = [];
@@ -726,11 +849,11 @@ document.getElementById("clear-history-btn").addEventListener("click", () => {
 
 document.querySelectorAll(".stage-starter-card").forEach((card) => {
   card.addEventListener("click", () => {
-    queryInput.value = card.dataset.query || "";
-    budgetInput.value = card.dataset.budget || "";
-    clearError();
-    updateCharCounter();
-    document.getElementById("assist-form").requestSubmit();
+    const query = (card.dataset.query || "").trim();
+    const rawBudget = (card.dataset.budget || "").trim();
+    const budgetVal = rawBudget ? Number(rawBudget) : null;
+    if (!query) return;
+    runAssistantTurn({ query, budgetVal, isFollowUp: false });
   });
 });
 

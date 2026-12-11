@@ -1706,11 +1706,17 @@ select,
   background: rgba(0, 240, 255, 0.14);
 }
 
+.chat-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
 .chat-thread {
   display: flex;
   flex-direction: column;
   gap: 1.15rem;
-  max-height: 74vh;
+  max-height: 60vh;
   overflow-y: auto;
   padding-right: 0.25rem;
   scroll-behavior: smooth;
@@ -1775,6 +1781,80 @@ select,
   margin: 0;
 }
 
+.followup-chat-dock {
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(0, 240, 255, 0.42);
+  background: rgba(12, 6, 30, 0.92);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.followup-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.followup-input-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.followup-input-wrap textarea {
+  width: 100%;
+  resize: none;
+  min-height: 42px;
+  max-height: 130px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  color: #f7f4ff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.followup-input-wrap textarea:focus {
+  outline: none;
+  border-color: #00f0ff;
+  box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.18);
+}
+
+.followup-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.followup-budget-wrap input {
+  width: 118px;
+  height: 42px;
+  padding: 0 0.7rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f7f4ff;
+  font-size: 0.88rem;
+}
+
+.followup-send-btn {
+  height: 42px;
+  padding: 0 1.15rem;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.followup-hint-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.45rem;
+  font-size: 0.73rem;
+  opacity: 0.7;
+  flex-wrap: wrap;
+}
+
 .chat-typing-bubble {
   display: inline-flex;
   align-items: center;
@@ -1817,6 +1897,29 @@ select,
 
   .chat-user-bubble {
     max-width: 94%;
+  }
+
+  .followup-chat-dock {
+    position: sticky;
+    bottom: 0.5rem;
+    z-index: 20;
+  }
+
+  .followup-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .followup-actions {
+    justify-content: space-between;
+  }
+
+  .followup-budget-wrap {
+    flex: 1;
+  }
+
+  .followup-budget-wrap input {
+    width: 100%;
   }
 }
 /* === CONTINUOUS_CHAT_UI_END === */

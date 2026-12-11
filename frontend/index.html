@@ -4,7 +4,7 @@
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
  <title>NexusGear — Next-Gen Gaming Store</title>
- <link rel="stylesheet" href="/styles.css?v=3" />
+ <link rel="stylesheet" href="/styles.css?v=4" />
   <meta name="theme-color" content="#090414">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -107,7 +107,7 @@
  <aside class="agent-rail">
  <div class="card glass-card compact-prompt-card">
  <div class="rail-header">
- <span class="rail-title">Ask the Assistant</span>
+ <span class="rail-title">New Query / Start Chat</span>
  <span id="char-counter" class="char-badge">0 / 10,000</span>
  </div>
 
@@ -117,10 +117,10 @@
  <textarea
  id="query-input"
  rows="2"
- placeholder="Ask a follow-up or describe your setup..."
+ placeholder="Ask a quick question or describe a new setup..."
   maxlength="500" autocomplete="off"></textarea>
  <div class="input-meta">
- <span>Enter to send ? Shift+Enter for new line</span>
+ <span>Starts a fresh session ? Follow up inside the chat</span>
  </div>
  </div>
 
@@ -190,7 +190,7 @@
  </div>
  <h2>NexusGear Shopping Assistant</h2>
  <p class="assistant-tagline">
- Continuous AI chat. Ask follow-ups, adjust budgets, or compare gear without resetting your session.
+ Start with a quick question or guided build, then use the follow-up chat below to refine your setup.
  </p>
  </div>
  <button type="button" id="new-chat-btn" class="btn btn-small btn-ghost new-chat-btn">
@@ -231,7 +231,45 @@
  </div>
 
  <!-- CONTINUOUS CHAT THREAD STAGE -->
- <div id="chat-thread" class="chat-thread hidden" aria-live="polite"></div> </div>
+ <div id="chat-workspace" class="chat-workspace hidden">
+ <div id="chat-thread" class="chat-thread" aria-live="polite"></div>
+
+ <div class="card glass-card followup-chat-dock">
+ <div id="followup-error-banner" class="alert alert-error hidden" role="alert"></div>
+ <form id="followup-form" class="followup-form" novalidate>
+ <div class="followup-input-wrap">
+ <label for="followup-input" class="sr-only">Follow-up message</label>
+ <textarea
+ id="followup-input"
+ rows="1"
+ maxlength="500"
+ autocomplete="off"
+ placeholder="Ask a follow-up (e.g., &quot;Add wireless headphones&quot; or &quot;Lower budget to $700&quot;)..."></textarea>
+ </div>
+ <div class="followup-actions">
+ <div class="followup-budget-wrap">
+ <label for="followup-budget-input" class="sr-only">Updated budget USD</label>
+ <input
+ type="number"
+ id="followup-budget-input"
+ min="1"
+ max="50000"
+ step="0.01"
+ autocomplete="off"
+ placeholder="Budget USD" />
+ </div>
+ <button type="submit" id="followup-submit-btn" class="btn btn-primary followup-send-btn" disabled>
+ <span id="followup-btn-text">Send</span>
+ <span id="followup-btn-spinner" class="spinner hidden" aria-hidden="true"></span>
+ </button>
+ </div>
+ </form>
+ <div class="followup-hint-row">
+ <span>Follow-up mode ? Keeps full context of this conversation</span>
+ <span>Enter to send ? Shift+Enter for new line</span>
+ </div>
+ </div>
+ </div> </div>
  </div>
  </section>
 
@@ -275,7 +313,7 @@
  </section>
  </main>
 
- <script src="/app.js?v=6"></script>
+ <script src="/app.js?v=7"></script>
 <!-- PRODUCT_DETAIL_MODAL_START -->
 <div id="productDetailModal" class="nx-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nxModalTitle" hidden>
  <div class="nx-modal-dialog">
