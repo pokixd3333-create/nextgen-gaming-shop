@@ -802,7 +802,7 @@ initStore();
 
 /* === INPUT_SECURITY_HARDENING_START === */
 (() => {
-  const DISALLOWED_QUERY_CHARS = /[^A-Za-z0-9 .,?!$'\-]/g;
+  const DISALLOWED_QUERY_CHARS = /[^A-Za-z0-9 .,?!$'\-\r\n]/g;
   const DISALLOWED_TOKEN_CHARS = /[^A-Za-z0-9 ._\-]/g;
   const DISALLOWED_NUMBER_CHARS = /[^0-9.]/g;
   let toastTimer = null;
@@ -837,17 +837,21 @@ initStore();
   function sanitizeFieldValue(el) {
     if (!el || el.readOnly || el.disabled) return false;
     const tag = el.tagName.toLowerCase();
-    const type = (el.getAttribute("type") || "text").toLowerCase();
-    const hint = `${el.id || ""} ${el.name || ""} ${el.placeholder || ""}`.toLowerCase();
+    const inputType = (el.type || el.getAttribute("type") || "text").toLowerCase();
 
-    if (type === "hidden" || type === "checkbox" || type === "radio" || type === "file") {
+    if (
+      inputType === "hidden" ||
+      inputType === "checkbox" ||
+      inputType === "radio" ||
+      inputType === "file"
+    ) {
       return false;
     }
 
     const original = el.value;
     let sanitized = original;
 
-    if (type === "number" || /budget|price|qty|quantity|amount/.test(hint)) {
+    if (tag === "input" && inputType === "number") {
       sanitized = original.replace(DISALLOWED_NUMBER_CHARS, "");
       const parts = sanitized.split(".");
       if (parts.length > 2) {
@@ -856,10 +860,10 @@ initStore();
       if (sanitized.length > 9) {
         sanitized = sanitized.slice(0, 9);
       }
-    } else if (tag === "textarea" || /query|prompt|assist|message|question/.test(hint)) {
+    } else if (tag === "textarea") {
       sanitized = original.replace(DISALLOWED_QUERY_CHARS, "");
-      if (sanitized.length > 500) {
-        sanitized = sanitized.slice(0, 500);
+      if (sanitized.length > 4000) {
+        sanitized = sanitized.slice(0, 4000);
       }
     } else {
       sanitized = original.replace(DISALLOWED_TOKEN_CHARS, "");
@@ -896,7 +900,6 @@ initStore();
     root.querySelectorAll("input, textarea").forEach(bindAttributesToElement);
   }
 
-  // Capture-phase listeners run BEFORE the store's search filter handlers
   document.addEventListener(
     "input",
     (event) => {
@@ -943,7 +946,6 @@ initStore();
     true
   );
 
-  // Intercept outbound /api/v1/assist requests as defense-in-depth
   const nativeFetch = window.fetch.bind(window);
   window.fetch = async function hardenedFetch(resource, init) {
     try {

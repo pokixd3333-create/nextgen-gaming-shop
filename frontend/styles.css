@@ -1550,3 +1550,32 @@ input[type="number"]:focus,
   opacity: 1;
   transform: translateY(0);
 }
+
+/* === INPUT_INTERACTION_UNLOCK === */
+body::before,
+body::after,
+.synth-grid,
+.scanlines,
+.hero-glow {
+  pointer-events: none !important;
+}
+
+input,
+textarea,
+select,
+button {
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  position: relative;
+  z-index: 20;
+}
+
+[hidden],
+.hidden,
+.modal[hidden],
+.modal-overlay[hidden],
+.modal-backdrop[hidden] {
+  display: none !important;
+  pointer-events: none !important;
+}
