@@ -1963,3 +1963,127 @@ input[type="number"] {
   box-shadow: 0 0 8px rgba(0, 240, 255, 0.55);
 }
 /* === SYNTHWAVE_CONTROLS_POLISH_END === */
+/* === HERO_COMPACT_MINIMIZE_START === */
+#assistant-hero-card {
+  padding: 0.85rem 1.15rem;
+  transition: padding 0.2s ease, border-color 0.2s ease;
+}
+
+#assistant-hero-card .assistant-identity {
+  gap: 0.8rem;
+}
+
+#assistant-hero-card .assistant-orb,
+#assistant-hero-card .ai-orb,
+#assistant-hero-card .ai-avatar {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  font-size: 0.92rem;
+}
+
+#assistant-hero-card h1,
+#assistant-hero-card h2 {
+  font-size: clamp(1.18rem, 2vw, 1.48rem);
+  line-height: 1.2;
+  margin: 0.15rem 0;
+}
+
+#assistant-hero-card .assistant-tagline {
+  font-size: 0.84rem;
+  line-height: 1.35;
+  margin: 0.15rem 0 0;
+}
+
+.assistant-hero-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+
+.assistant-hero-controls .new-chat-btn {
+  margin-left: 0;
+}
+
+.hero-minimize-btn {
+  min-width: 32px;
+  padding: 0.32rem 0.6rem;
+  border: 1px solid rgba(255, 42, 133, 0.48);
+  color: #ff6eb4;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hero-minimize-btn:hover {
+  background: rgba(255, 42, 133, 0.16);
+  border-color: #ff2a85;
+  color: #ffffff;
+}
+
+/* Minimized single-bar state */
+#assistant-hero-card.is-minimized {
+  padding: 0.55rem 1rem;
+}
+
+#assistant-hero-card.is-minimized .assistant-tagline,
+#assistant-hero-card.is-minimized .hero-eyebrow,
+#assistant-hero-card.is-minimized .eyebrow-row {
+  display: none;
+}
+
+#assistant-hero-card.is-minimized .assistant-orb,
+#assistant-hero-card.is-minimized .ai-orb,
+#assistant-hero-card.is-minimized .ai-avatar {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  font-size: 0.78rem;
+}
+
+#assistant-hero-card.is-minimized h1,
+#assistant-hero-card.is-minimized h2 {
+  font-size: 1.02rem;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  #assistant-hero-card {
+    padding: 0.7rem 0.85rem;
+  }
+
+  #assistant-hero-card .assistant-orb,
+  #assistant-hero-card .ai-orb,
+  #assistant-hero-card .ai-avatar {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    font-size: 0.82rem;
+  }
+
+  #assistant-hero-card .assistant-tagline {
+    font-size: 0.78rem;
+  }
+}
+.hero-minimize-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.hero-minimize-btn .hero-min-vbar {
+  transform-origin: 7px 7px;
+  transform: scaleY(0);
+  opacity: 0;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+#assistant-hero-card.is-minimized .hero-minimize-btn .hero-min-vbar {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+/* === HERO_COMPACT_MINIMIZE_END === */

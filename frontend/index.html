@@ -4,7 +4,7 @@
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
  <title>NexusGear — Next-Gen Gaming Store</title>
- <link rel="stylesheet" href="/styles.css?v=7" />
+ <link rel="stylesheet" href="/styles.css?v=9" />
   <meta name="theme-color" content="#090414">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -120,7 +120,7 @@
  placeholder="Ask a quick question or describe a new setup..."
   maxlength="500" autocomplete="off"></textarea>
  <div class="input-meta">
- <span>Starts a fresh session ? Follow up inside the chat</span>
+ <span>Starts a fresh session &middot; Follow up inside the chat</span>
  </div>
  </div>
 
@@ -178,7 +178,7 @@
 
  <!-- MAIN CENTER STAGE: AI ASSISTANT SPOTLIGHT -->
  <div class="agent-stage">
- <div class="card glass-card assistant-stage-header">
+ <div id="assistant-hero-card" class="card glass-card assistant-stage-header">
  <div class="assistant-identity">
  <div class="assistant-orb" aria-hidden="true">
  <div class="assistant-orb-core">AI</div>
@@ -193,9 +193,12 @@
  Start with a quick question or guided build, then use the follow-up chat below to refine your setup.
  </p>
  </div>
- <button type="button" id="new-chat-btn" class="btn btn-small btn-ghost new-chat-btn">
+ <div class="assistant-hero-controls">
+  <button type="button" id="new-chat-btn" class="btn btn-small btn-ghost new-chat-btn">
  + New Chat
  </button>
+  <button type="button" id="toggle-hero-btn" class="btn btn-small btn-ghost hero-minimize-btn" aria-expanded="true" aria-label="Minimize header" title="Minimize header"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="7" x2="11" y2="7"></line><line class="hero-min-vbar" x1="7" y1="3" x2="7" y2="11"></line></svg></button>
+</div>
  </div>
  </div>
 
@@ -254,8 +257,8 @@
  </div>
  </form>
  <div class="followup-hint-row">
- <span>Follow-up mode ? Keeps full context of this conversation</span>
- <span>Enter to send ? Shift+Enter for new line</span>
+ <span>Follow-up mode &middot; Keeps full context of this conversation</span>
+ <span>Enter to send &middot; Shift+Enter for new line</span>
  </div>
  </div>
  </div> </div>
@@ -302,7 +305,7 @@
  </section>
  </main>
 
- <script src="/app.js?v=9"></script>
+ <script src="/app.js?v=13"></script>
 <!-- PRODUCT_DETAIL_MODAL_START -->
 <div id="productDetailModal" class="nx-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nxModalTitle" hidden>
  <div class="nx-modal-dialog">
