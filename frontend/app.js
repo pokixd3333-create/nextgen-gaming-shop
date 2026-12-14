@@ -1021,13 +1021,6 @@ initStore();
   }
 
   function openProductModal(product, cardEl = null) {
-  const _evTarget = typeof window !== "undefined" && window.event ? window.event.target : null;
-  if (
-    _evTarget?.closest?.('[data-ai-section="1"], #chat-thread, #assistant-hero-card') ||
-    document.querySelector('[data-tab="assistant"].active, #tab-assistant.active, [aria-selected="true"][id*="assistant"]')
-  ) {
-    return;
-  }
 
     const modal = document.getElementById("productDetailModal");
     if (!modal || !product) return;
@@ -1373,3 +1366,91 @@ initStore();
   }
 })();
 /* === HERO_MINIMIZE_JS_END === */
+
+/* === AI_MODAL_GUARD_START === */
+(() => {
+  const MODAL_ID = "";
+  const AI_SCOPE_SELECTOR = '[data-ai-section="1"], #chat-thread, #assistant-hero-card';
+  let lastClickInAiSection = false;
+
+  function isInsideAiWorkspace(el) {
+    if (!el || typeof el.closest !== "function") return false;
+    if (el.closest(AI_SCOPE_SELECTOR)) return true;
+    const activeAssistantTab = document.querySelector(
+      '[data-tab="assistant"].active, #tab-assistant.active, [aria-selected="true"][id*="assistant"]'
+    );
+    return Boolean(activeAssistantTab && !el.closest("#catalog-grid, #cart-section, #cart-panel"));
+  }
+
+  function isAllowedAiControl(target) {
+    const btn = target.closest("button, a, input, textarea, select, label");
+    if (!btn) return false;
+    if (btn.matches("input, textarea, select, label")) return true;
+    const labelText = (btn.textContent || "").trim().toLowerCase();
+    if (
+      btn.matches(
+        '[data-add-to-cart], .add-to-cart, .add-cart-btn, #new-chat-btn, #toggle-hero-btn, [type="submit"], .copy-note-btn, .prompt-chip, .quick-prompt'
+      ) ||
+      labelText.includes("add to cart") ||
+      labelText.includes("copy") ||
+      labelText.includes("new chat")
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  document.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target;
+      const inAi = isInsideAiWorkspace(target);
+      lastClickInAiSection = inAi;
+      if (!inAi) return;
+      if (isAllowedAiControl(target)) return;
+
+      const productTrigger = target.closest(
+        '[data-sku], [data-product-id], .product-card, .concierge-item, .rec-card, .item-card, img'
+      );
+      if (productTrigger) {
+        event.stopImmediatePropagation();
+        event.preventDefault();
+      }
+    },
+    true
+  );
+
+  function attachModalObserver() {
+    const modalEl =
+      (MODAL_ID && document.getElementById(MODAL_ID)) ||
+      Array.from(document.querySelectorAll('[id*="modal" i], .modal-backdrop, .modal')).find((el) =>
+        (el.textContent || "").includes("KEY FEATURES & SPECIFICATIONS")
+      );
+    if (!modalEl) return;
+
+    const closeIfFromAi = () => {
+      if (!lastClickInAiSection) return;
+      const isHidden =
+        modalEl.hidden ||
+        modalEl.classList.contains("hidden") ||
+        modalEl.getAttribute("aria-hidden") === "true" ||
+        window.getComputedStyle(modalEl).display === "none";
+      if (!isHidden) {
+        modalEl.classList.add("hidden");
+        modalEl.classList.remove("open", "active", "is-open");
+        modalEl.setAttribute("aria-hidden", "true");
+        modalEl.style.display = "none";
+      }
+    };
+
+    const observer = new MutationObserver(closeIfFromAi);
+    observer.observe(modalEl, { attributes: true, attributeFilter: ["class", "style", "hidden", "aria-hidden"] });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachModalObserver);
+  } else {
+    attachModalObserver();
+  }
+})();
+/* === AI_MODAL_GUARD_END === */
