@@ -309,7 +309,7 @@ function createAssistantBundleCard(data) {
 
       <div class="concierge-box assistant-callout">
         <div class="concierge-header">
-          <span class="concierge-label">? Assistant Recommendation</span>
+          <span class="concierge-label">Assistant Recommendation</span>
           <button type="button" class="btn btn-small btn-ghost chat-copy-btn">Copy note</button>
         </div>
         <p class="reply-text">${esc(data.reply_message)}</p>
@@ -346,7 +346,7 @@ function createAssistantBundleCard(data) {
         </div>
         <div class="line-item-price">
           <strong>${formatUSD(item.subtotal_usd)}</strong><br/>
-          <span class="product-sku">${item.quantity} ? ${formatUSD(item.unit_price_usd)}</span>
+          <span class="product-sku">${item.quantity} &middot; ${formatUSD(item.unit_price_usd)}</span>
         </div>
       `;
       row.querySelector("img").addEventListener("error", (e) => {
@@ -551,13 +551,13 @@ function renderHistory() {
     const price = entry.total_price_usd ?? entry.response?.total_price_usd ?? 0;
     const preview = entry.first_query || entry.query || "";
     const msgCount = Array.isArray(entry.turns)
-      ? ` ? ${Math.ceil(entry.turns.length / 2)} msg`
+      ? ` &middot; ${Math.ceil(entry.turns.length / 2)} msg`
       : "";
 
     btn.innerHTML = `
       <div class="history-item-top">
         <span>${esc(title)}</span>
-        <span>${formatUSD(price)} ? ${esc(entry.timestamp || "")}${msgCount}</span>
+        <span>${formatUSD(price)} &middot; ${esc(entry.timestamp || "")}${msgCount}</span>
       </div>
       <div class="history-item-query">${esc(preview)}</div>
     `;
@@ -718,13 +718,13 @@ function renderCart() {
       <img src="${esc(thumbSrc)}" alt="${esc(item.name)}" class="line-item-thumb" />
       <div class="line-item-info">
         <h4>${esc(item.name)}</h4>
-        <span class="product-sku">${esc(item.sku)} ? ${formatUSD(item.unit_price_usd)} ea</span>
+        <span class="product-sku">${esc(item.sku)} &middot; ${formatUSD(item.unit_price_usd)} ea</span>
       </div>
       <div class="qty-controls">
         <button type="button" class="btn btn-small btn-ghost dec-btn">-</button>
         <strong>${item.quantity}</strong>
         <button type="button" class="btn btn-small btn-ghost inc-btn">+</button>
-        <button type="button" class="btn btn-small btn-ghost del-btn">?</button>
+        <button type="button" class="btn btn-small btn-ghost del-btn">&times;</button>
       </div>
     `;
 
@@ -1021,6 +1021,14 @@ initStore();
   }
 
   function openProductModal(product, cardEl = null) {
+  const _evTarget = typeof window !== "undefined" && window.event ? window.event.target : null;
+  if (
+    _evTarget?.closest?.('[data-ai-section="1"], #chat-thread, #assistant-hero-card') ||
+    document.querySelector('[data-tab="assistant"].active, #tab-assistant.active, [aria-selected="true"][id*="assistant"]')
+  ) {
+    return;
+  }
+
     const modal = document.getElementById("productDetailModal");
     if (!modal || !product) return;
 
@@ -1333,3 +1341,35 @@ initStore();
   });
 })();
 /* === INPUT_SECURITY_HARDENING_END === */
+
+/* === HERO_MINIMIZE_JS_START === */
+(() => {
+  function initHeroMinimizeToggle() {
+    const STORAGE_KEY = "nx_hero_minimized";
+    const card = document.getElementById("assistant-hero-card");
+    const btn = document.getElementById("toggle-hero-btn");
+    if (!card || !btn) return;
+
+    const applyState = (minimized) => {
+      card.classList.toggle("is-minimized", minimized);
+      btn.setAttribute("aria-expanded", String(!minimized));
+      btn.setAttribute("aria-label", minimized ? "Expand header" : "Minimize header");
+      btn.title = minimized ? "Expand header" : "Minimize header";
+    };
+
+    applyState(sessionStorage.getItem(STORAGE_KEY) === "1");
+
+    btn.addEventListener("click", () => {
+      const next = !card.classList.contains("is-minimized");
+      sessionStorage.setItem(STORAGE_KEY, next ? "1" : "0");
+      applyState(next);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initHeroMinimizeToggle);
+  } else {
+    initHeroMinimizeToggle();
+  }
+})();
+/* === HERO_MINIMIZE_JS_END === */
